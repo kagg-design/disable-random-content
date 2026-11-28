@@ -22,7 +22,7 @@ final class RandomArchives {
 			return;
 		}
 
-		add_filter( 'wp_enable_random_content_redirect', [ $this, 'has_exceptions' ], 0 );
+		add_filter( 'wp_enable_random_content_redirect', [ $this, 'filter_enabled' ], 0 );
 		add_filter( 'random_rewrite_rules', [ $this, 'filter_rewrite_rules' ] );
 		add_filter( 'request', [ $this, 'filter_request' ], PHP_INT_MAX );
 
@@ -35,7 +35,7 @@ final class RandomArchives {
 
 	/** Detach the hooks before core regenerates rules on deactivation. */
 	public function remove_hooks(): void {
-		remove_filter( 'wp_enable_random_content_redirect', [ $this, 'has_exceptions' ], 0 );
+		remove_filter( 'wp_enable_random_content_redirect', [ $this, 'filter_enabled' ], 0 );
 		remove_filter( 'random_rewrite_rules', [ $this, 'filter_rewrite_rules' ] );
 		remove_filter( 'request', [ $this, 'filter_request' ], PHP_INT_MAX );
 
@@ -47,14 +47,13 @@ final class RandomArchives {
 	}
 
 	/**
-	 * Keep the core feature enabled for selected archives when earlier filters allow it.
+	 * Keep the core feature enabled when the plugin policy and earlier filters allow it.
 	 *
 	 * @param bool $enabled Whether earlier filters allow random redirects.
-	 * @return bool Whether selected archives may redirect.
+	 * @return bool Whether core random redirects may run.
 	 */
-	public function has_exceptions( bool $enabled = true ): bool {
-		$settings = Settings::get();
-		return $enabled && ( $settings['terms'] || $settings['post_types'] );
+	public function filter_enabled( bool $enabled = true ): bool {
+		return $enabled && 'disabled' !== Settings::mode( Settings::get() );
 	}
 
 	/**
@@ -69,7 +68,7 @@ final class RandomArchives {
 		}
 
 		$settings = Settings::get();
-		if ( ( $settings['terms'] || $settings['post_types'] ) && ! $this->allows( $query_vars, $settings ) ) {
+		if ( 'selected' === Settings::mode( $settings ) && ! $this->allows( $query_vars, $settings ) ) {
 			unset( $query_vars['random'] );
 		}
 
@@ -83,10 +82,9 @@ final class RandomArchives {
 	 * @return array<string, string> Rules for the selected archives.
 	 */
 	public function filter_rewrite_rules( array $rules ): array {
-		// With empty settings, honor a site's explicit override of the core filter.
 		$settings = Settings::get();
 
-		if ( ! $rules || ( ! $settings['terms'] && ! $settings['post_types'] ) ) {
+		if ( ! $rules || 'selected' !== Settings::mode( $settings ) ) {
 			return $rules;
 		}
 

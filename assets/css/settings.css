@@ -1,30 +1,154 @@
+body.settings_page_disable-random-content {
+	background: #f0f2f5;
+}
+
 .drc-settings h1.drc-settings-header {
 	align-items: center;
 	display: flex;
-	font-size: 30px;
-	font-weight: 600;
-	gap: 10px;
+	font-size: 34px;
+	font-weight: 700;
+	gap: 12px;
 	margin-block-end: 12px;
 }
 
 .drc-settings-header .drc-settings-icon {
 	background: url("../images/icon-128x128.png") center / contain no-repeat;
-	flex: 0 0 36px;
-	height: 36px;
+	flex: 0 0 56px;
+	height: 56px;
+}
+
+.drc-settings-nav {
+	background: #fff;
+	border-block: 1px solid #dcdcde;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 28px;
+	margin: 0 -20px 18px;
+	padding-inline: 20px;
+}
+
+.drc-settings-nav a {
+	border-block-end: 2px solid transparent;
+	color: #3c434a;
+	font-size: 14px;
+	line-height: 3.5;
+	text-decoration: none;
+}
+
+.drc-settings-nav a:hover,
+.drc-settings-nav a:focus-visible,
+.drc-settings-nav a[aria-current="page"] {
+	border-block-end-color: var(--wp-admin-theme-color, #2271b1);
+}
+
+.drc-settings-panel,
+.drc-settings > .notice.inline {
+	box-sizing: border-box;
+	max-width: 960px;
+}
+
+.drc-settings-panel {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	margin-block: 18px;
+	padding: 20px 24px;
+}
+
+.drc-settings-panel > h2 {
+	font-size: 20px;
+	line-height: 1.4;
+	margin: 0 0 16px;
+}
+
+.drc-settings-panel .submit {
+	border-block-start: 1px solid #dcdcde;
+	margin: 18px 0 0;
+	padding: 16px 0 0;
+}
+
+#drc-archive-fields > h2 {
+	border-block-start: 1px solid #dcdcde;
+	margin-block-start: 20px;
+	padding-block-start: 16px;
+}
+
+.drc-mode-field label {
+	display: block;
+	font-weight: 600;
+	margin-block-end: 6px;
 }
 
 .drc-settings .notice.inline {
 	margin-inline: 0;
 }
 
+.drc-settings .form-table,
+.drc-settings .form-table tbody {
+	display: block;
+}
+
+.drc-settings .form-table tbody {
+	display: grid;
+	gap: 16px 24px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.drc-settings .form-table tr,
+.drc-settings .form-table th,
+.drc-settings .form-table td {
+	display: block;
+	padding: 0;
+	width: auto;
+}
+
+.drc-settings .form-table th {
+	margin-block: 4px 8px;
+}
+
 .drc-settings .form-table select[multiple] {
 	max-width: 100%;
 	min-height: 10em;
-	width: 28em;
+	width: 100%;
+}
+
+.drc-status {
+	background: #f0f2f5;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 48px;
+	padding: 12px 16px;
+}
+
+.drc-status dd {
+	font-weight: 600;
+	margin-inline: 0;
+}
+
+.drc-check-results td,
+.drc-check-results th {
+	overflow-wrap: anywhere;
+}
+
+.drc-check-results tbody th {
+	width: 25%;
 }
 
 @media screen and (max-width: 782px) {
-	.drc-settings .form-table select[multiple] {
-		width: 100%;
+	.drc-settings h1.drc-settings-header {
+		font-size: 27px;
+		line-height: 1.2;
+	}
+
+	.drc-settings-nav {
+		margin-inline: -10px;
+		padding-inline: 10px;
+	}
+
+	.drc-settings-panel {
+		padding: 16px;
+	}
+
+	.drc-settings .form-table tbody {
+		grid-template-columns: 1fr;
 	}
 }

@@ -16,7 +16,7 @@ Disable Random Content turns off WordPress 7.2's built-in random redirects as so
 
 **WooCommerce and Multisite.** Keep a random link for a selected WooCommerce product category. On Multisite, each site has its own archive selection.
 
-Choose the archives you want to allow under **Settings > Disable Random Content**. For example, selecting Blog enables its random URL, such as `/random/category/blog/`.
+Choose **Selected archives only** under **Settings > Disable Random Content** and select the archives you want to allow. For example, selecting Blog enables its random URL, such as `/random/category/blog/`. The **Check** tab shows the effective WordPress mode and checks the public site-wide random URLs.
 
 You can activate the plugin on WordPress 7.1 ahead of the upgrade, either for one site or across a Multisite network. It starts controlling random redirects when the site runs WordPress 7.2 or later.
 
@@ -82,7 +82,7 @@ Yes. Activate the plugin across the network to disable the built-in random redir
 
 = Can I keep a random link for just one category? =
 
-Yes. In Settings > Disable Random Content, select just the category you want to allow. For example, selecting Blog enables `/random/category/blog/` and `/category/blog/?random`. The site-wide `/random/` stays disabled.
+Yes. In Settings > Disable Random Content, choose **Selected archives only** and select the category you want to allow. For example, selecting Blog enables `/random/category/blog/` and `/category/blog/?random`. The site-wide `/random/` stays disabled.
 
 WordPress can pick posts from subcategories when choosing from a parent category. To enable a subcategory's own random link, select that subcategory separately. You can also allow links for specific tags and other eligible archives.
 
@@ -113,6 +113,12 @@ Deactivate the plugin to restore the core behavior. Other code on your site may 
 The plugin makes no external requests and adds no tracking. Archive selections are stored in a WordPress option for the current site. WordPress rebuilds the site's permalink rules after changes to the selections.
 
 == Changelog ==
+
+= 1.4.0 =
+* Added `wp random-content` commands to check status, enable or disable site-wide redirects, and allow redirects for selected post and WooCommerce product categories.
+* Added the read-only `disable-random-content/get-status` ability.
+* Added a redirect mode selector for site-wide blocking, selected archives, or site-wide redirects. Archive selections are kept when switching modes.
+* Improved design of admin pages.
 
 = 1.3.5 =
 * Fixed an issue where WPML archive random links returned a 404 after changing the allowed archives.
