@@ -15,12 +15,15 @@ The **Check** tab compares the saved mode with WordPress's effective mode and ca
 ## WP-CLI and Abilities API
 
 ```sh
+wp random-content status
 wp random-content status --format=json
 wp random-content status --check-http --format=json
 wp random-content disable
 wp random-content enable
 wp random-content enable --category=news,guides --product-category=sale
 ```
+
+The default status lists selected archives by name and slug, for example `Blog (category:blog)`. JSON status lists taxonomy archives under `allowed_taxonomy_archives`, with `id`, `taxonomy`, and `slug` for each selection. An archive that can no longer be resolved retains its saved ID and has `null` for its taxonomy and slug. Post type keys appear in `allowed_types`.
 
 Use category slugs. When you supply one or both category options, the command replaces the selected archives with those categories. A site-wide enable or disable keeps saved selections for later. On Multisite, add `--url=<site-url>` to target a specific site.
 

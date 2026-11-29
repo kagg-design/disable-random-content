@@ -11,6 +11,7 @@
 namespace KAGG\DisableRandomContent;
 
 use WP_CLI;
+use WP_Term;
 
 /**
  * Read or change the current site's redirect policy.
@@ -25,7 +26,7 @@ final class Command {
 	 * : Also request the public, site-wide random URLs.
 	 *
 	 * [--format=<format>]
-	 * : Output format.
+	 * : Output format. JSON lists taxonomy archives with their IDs, taxonomies, and slugs.
 	 * ---
 	 * default: text
 	 * options:
@@ -50,21 +51,37 @@ final class Command {
 		}
 
 		if ( 'json' === ( $assoc_args['format'] ?? 'text' ) ) {
+			$status['allowed_taxonomy_archives'] = array_map(
+				static function ( int $id ): array {
+					$term = WP_Term::get_instance( $id );
+					$term = $term instanceof WP_Term ? $term : null;
+
+					return [
+						'id'       => $id,
+						'taxonomy' => $term->taxonomy ?? null,
+						'slug'     => $term->slug ?? null,
+					];
+				},
+				$status['allowed_terms']
+			);
+			unset( $status['allowed_terms'] );
+
 			WP_CLI::line( wp_json_encode( $status, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE ) );
 			return;
 		}
 
-		$checks = $status['http_checks'] ?? [];
-		unset( $status['http_checks'] );
+		$checks   = $status['http_checks'] ?? [];
+		$archives = $this->archive_labels( $status['allowed_terms'], $status['allowed_types'] );
+		unset( $status['http_checks'], $status['allowed_terms'], $status['allowed_types'] );
 
 		foreach ( $status as $key => $value ) {
-			if ( is_array( $value ) ) {
-				$value = implode( ', ', $value );
-			} elseif ( is_bool( $value ) ) {
+			if ( is_bool( $value ) ) {
 				$value = $value ? 'yes' : 'no';
 			}
 			WP_CLI::line( "$key: $value" );
 		}
+
+		WP_CLI::line( $archives ? "allowed_archives:\n  - " . implode( "\n  - ", $archives ) : 'allowed_archives: none' );
 
 		foreach ( $checks as $check ) {
 			WP_CLI::line(
@@ -79,6 +96,32 @@ final class Command {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Resolve the saved archives to names and slugs for the text status.
+	 *
+	 * @param int[]    $term_ids   Saved archive IDs.
+	 * @param string[] $post_types Saved post type keys.
+	 * @return string[] Archive labels.
+	 */
+	private function archive_labels( array $term_ids, array $post_types ): array {
+		$labels = [];
+		foreach ( $term_ids as $id ) {
+			$term     = WP_Term::get_instance( $id );
+			$labels[] = $term instanceof WP_Term
+				? sprintf( '%s (%s:%s)', wp_specialchars_decode( $term->name, ENT_QUOTES ), $term->taxonomy, $term->slug )
+				: sprintf( 'Unavailable archive (ID %d)', $id );
+		}
+
+		foreach ( $post_types as $name ) {
+			$type     = get_post_type_object( $name );
+			$labels[] = $type
+				? sprintf( '%s (post_type:%s)', wp_specialchars_decode( $type->label, ENT_QUOTES ), $name )
+				: sprintf( 'Unavailable archive (post_type:%s)', $name );
+		}
+
+		return $labels;
 	}
 
 	/**
