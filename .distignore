@@ -5,7 +5,9 @@
 /.github
 /.idea
 /.wordpress-org
+/.yarn
 /design
+/node_modules
 /tests
 
 # Files
@@ -13,9 +15,13 @@
 /.distignore
 /.gitignore
 /.phpunit.result.cache
+/.yarnrc.yml
 /README.md
 /composer.json
 /composer.lock
+/eslint.config.cjs
+/package.json
 /phpcs.xml
 /phpunit.integration.xml
 /phpunit.multisite.xml
+/yarn.lock
