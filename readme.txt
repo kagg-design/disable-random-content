@@ -22,7 +22,7 @@ You can activate the plugin on WordPress 7.1 ahead of the upgrade, either for on
 
 Start the [Live Preview](https://wordpress.org/plugins/disable-random-content/?preview=1) and click **Open demo homepage** to try both links. The [setup guide](https://kagg.eu/how-to-disable-random-in-wordpress-7-2/) covers installation and Multisite.
 
-If the demo opens on an earlier WordPress version, open **Site Settings** in the Playground toolbar, select WordPress 7.2 or later, and click **Apply to this Playground**.
+If the demo says random redirects require a newer WordPress version, [open the WordPress 7.2 demo directly](https://playground.wordpress.net/?wp=beta&url=%2F&blueprint-url=https%3A%2F%2Fwordpress.org%2Fplugins%2Fwp-json%2Fplugins%2Fv1%2Fplugin%2Fdisable-random-content%2Fblueprint.json).
 
 === What it does ===
 
@@ -110,13 +110,16 @@ Deactivate the plugin to restore the core behavior. Other code on your site may 
 
 = Does the plugin contact external services or store data? =
 
-The plugin makes no external requests and adds no tracking. Archive selections are stored in a WordPress option for the current site. WordPress rebuilds the site's permalink rules after changes to the selections.
+The plugin makes no requests to third-party services and adds no tracking. The redirect mode and archive selections are stored in a WordPress option for the current site. WordPress rebuilds the site's permalink rules after settings change.
+
+Running a check in the admin requests the site's public random URLs. The plugin caches the check time, HTTP statuses, redirect destinations, and error messages for up to 15 minutes in a WordPress transient. Users with permission to manage the site's options can see the results.
 
 == Changelog ==
 
 = 1.4.0 =
 * Added `wp random-content` commands to check status, enable or disable site-wide redirects, and allow redirects for selected post and WooCommerce product categories.
 * Added the read-only `disable-random-content/get-status` ability.
+* The Check tab now respects published content at `/random/`. WP-CLI text output flags unexpected HTTP responses.
 * Added a redirect mode selector for site-wide blocking, selected archives, or site-wide redirects. Archive selections are kept when switching modes.
 * Improved design of admin pages.
 

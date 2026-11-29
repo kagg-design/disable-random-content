@@ -108,15 +108,22 @@ final class Diagnostics {
 	 * @return array HTTP results.
 	 */
 	public static function check( array $status ): array {
+		global $wp_rewrite;
+
 		if ( 'unsupported' === $status['effective_mode'] ) {
 			return [];
 		}
 
+		$site_wide = 'enabled' === $status['configured_mode'];
+
+		// Core omits this rule when a published page or post occupies the random base.
+		$index           = $wp_rewrite->root . $wp_rewrite->get_random_base() . '/?$';
+		$pretty_redirect = $site_wide && $status['pretty_permalinks'] && isset( $wp_rewrite->random_rewrite_rules()[ $index ] );
+
 		$results = [];
 		foreach ( array_unique( [ '/random/', '/?random=1', $status['random_path'] ] ) as $path ) {
 			$result         = self::probe( $path );
-			$expects_random = 'enabled' === $status['configured_mode'] &&
-				( '/?random=1' === $path || ( $status['pretty_permalinks'] && $status['random_path'] === $path ) );
+			$expects_random = $site_wide && ( '/?random=1' === $path || ( $pretty_redirect && $status['random_path'] === $path ) );
 
 			$result['unexpected'] = $expects_random
 				? 'no_redirect' === $result['result']

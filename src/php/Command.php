@@ -67,7 +67,17 @@ final class Command {
 		}
 
 		foreach ( $checks as $check ) {
-			WP_CLI::line( sprintf( '%s: %s %s %s %s', $check['path'], $check['status'] ?: '-', $check['result'], $check['location'], $check['error'] ) );
+			WP_CLI::line(
+				sprintf(
+					'%s: %s %s%s %s %s',
+					$check['path'],
+					$check['status'] ?: '-',
+					$check['result'],
+					$check['unexpected'] ? ' (unexpected response)' : '',
+					$check['location'],
+					$check['error']
+				)
+			);
 		}
 	}
 

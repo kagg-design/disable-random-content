@@ -103,6 +103,50 @@ class RedirectPolicyIntegrationTest extends WP_UnitTestCase {
 		}
 	}
 
+	/** A published page can occupy the pretty URL while the random query URL keeps working. */
+	public function test_http_check_respects_a_page_at_the_random_base(): void {
+		global $wp_rewrite;
+
+		$wp_rewrite->set_permalink_structure( '/%postname%/' );
+		update_option( Settings::OPTION, [ 'mode' => 'enabled' ] );
+
+		$http = static function ( $preempt, array $args, string $url ): array {
+			return home_url( '/?random=1' ) === $url
+				? [
+					'response' => [ 'code' => 302 ],
+					'headers'  => [
+						'location'     => home_url( '/a-post/' ),
+						'x-robots-tag' => 'noindex, follow',
+					],
+				]
+				: [ 'response' => [ 'code' => 200 ] ];
+		};
+		add_filter( 'pre_http_request', $http, 10, 3 );
+
+		try {
+			$before = Diagnostics::check( Diagnostics::status() );
+			self::assertSame( [ true, false ], array_column( $before, 'unexpected' ) );
+
+			self::factory()->post->create(
+				[
+					'post_type'   => 'page',
+					'post_status' => 'publish',
+					'post_name'   => 'random',
+				]
+			);
+
+			if ( isset( $wp_rewrite->random_rewrite_rules()['random/?$'] ) ) {
+				self::markTestSkipped( 'This early WordPress build does not prioritize a page at the random base.' );
+			}
+
+			$after = Diagnostics::check( Diagnostics::status() );
+			self::assertSame( [ 200, 302 ], array_column( $after, 'status' ) );
+			self::assertSame( [ false, false ], array_column( $after, 'unexpected' ) );
+		} finally {
+			remove_filter( 'pre_http_request', $http, 10 );
+		}
+	}
+
 	/** Check the public routes individually, with transport failures reported separately. */
 	public function test_http_check_distinguishes_redirect_from_ordinary_page_and_network_failure(): void {
 		global $wp_rewrite;
