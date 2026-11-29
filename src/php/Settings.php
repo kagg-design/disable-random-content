@@ -80,7 +80,7 @@ final class Settings {
 		$attributes = '';
 
 		if ( ! method_exists( WP_Rewrite::class, 'get_random_base' ) ) {
-			$message    = esc_html__( 'Random redirects require WordPress 7.2. Open Site Settings in the Playground toolbar at the bottom. Under WordPress Version, choose 7.2 or a 7.2 release candidate, then click Create a fresh Playground.', 'disable-random-content' );
+			$message    = esc_html__( 'Random redirects require WordPress 7.2. Open a fresh demo to try them with sample posts and archive settings.', 'disable-random-content' );
 			$url        = add_query_arg(
 				[
 					'wp'            => 'beta',
