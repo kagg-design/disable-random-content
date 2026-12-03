@@ -121,6 +121,33 @@ class AllowedArchivesIntegrationTest extends WP_UnitTestCase {
 		self::assertFalse( wp_is_random_content_redirect_enabled() );
 	}
 
+	/** The first request in a secondary WPML language must use the rules rebuilt during save. */
+	public function test_wpml_settings_save_rebuilds_rules_before_the_next_request(): void {
+		global $wp_rewrite;
+
+		$english = self::factory()->category->create( [ 'slug' => 'news' ] );
+		$french  = self::factory()->category->create( [ 'slug' => 'actualites' ] );
+		$post    = self::factory()->post->create( [ 'post_category' => [ $french ] ] );
+		update_option( Settings::OPTION, [ 'terms' => [ $english ] ] );
+
+		add_filter( 'wpml_language_is_active', '__return_true' );
+		try {
+			update_option( Settings::OPTION, [ 'terms' => [ $french ] ] );
+
+			// Simulate a translated request that cannot generate the selected pretty rule by itself.
+			add_filter( 'random_rewrite_rules', '__return_empty_array', PHP_INT_MAX );
+			try {
+				$base = $wp_rewrite->get_random_base();
+				self::assertSame( [ get_permalink( $post ), 302 ], $this->random_redirect( "/$base/category/actualites/" ) );
+				self::assertNull( $this->random_redirect( "/$base/category/news/" ) );
+			} finally {
+				remove_filter( 'random_rewrite_rules', '__return_empty_array', PHP_INT_MAX );
+			}
+		} finally {
+			remove_filter( 'wpml_language_is_active', '__return_true' );
+		}
+	}
+
 	/** A configured Polylang language scopes the request without bypassing the archive selection. */
 	public function test_polylang_language_preserves_only_selected_archive_redirects(): void {
 		require_once __DIR__ . '/fixtures/polylang.php';

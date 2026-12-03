@@ -1,4 +1,6 @@
 .idea/
+.yarn/
+node_modules/
 vendor/
 tests/php/integration/_config/params.local.php
 .phpunit.result.cache
