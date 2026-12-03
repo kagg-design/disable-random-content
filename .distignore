@@ -17,7 +17,6 @@
 /.phpunit.result.cache
 /.yarnrc.yml
 /README.md
-/composer.json
 /composer.lock
 /eslint.config.cjs
 /package.json

@@ -213,6 +213,7 @@ final class RandomArchives {
 					function_exists( 'pll_languages_list' ) &&
 					in_array( $language, pll_languages_list( [ 'fields' => 'slug' ] ), true )
 				) ||
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Public WPML filter.
 				true === apply_filters( 'wpml_language_is_active', null, $language )
 			)
 		) {
