@@ -92,6 +92,12 @@ To keep a random link for one product category, select it under **Product catego
 
 For a custom post type, select its archive under **Post type archives**. For example, with the default random base, allowing an eligible Projects archive with the slug `projects` enables `/random/projects/` and `/projects/?random=1`. A post type appears in the list when it is publicly queryable, has an archive, and supports random selection in WordPress.
 
+= Can a published post marked `noindex` still appear in a random redirect? =
+
+Yes. WordPress can still pick an eligible `noindex` post from an allowed archive. For example, a post in both Blog and Reference may be picked from Blog when you allow only Blog. To keep that post out of random picks, leave random redirects disabled or allow only archives that exclude the post.
+
+The destination page keeps its existing `noindex` directive.
+
 = Why isn't a selected archive redirecting? =
 
 If a code snippet or another plugin disables random redirects across the site, turn off that snippet or setting. In Admin Optimizer, turn off **Disable Random Content Redirect** under **Content Controls**. In Admin and Site Enhancements (ASE), clear the random content redirect checkbox under **Disable Components > Disable Smaller Components**.
