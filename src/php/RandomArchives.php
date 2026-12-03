@@ -27,7 +27,7 @@ final class RandomArchives {
 		add_filter( 'request', [ $this, 'filter_request' ], PHP_INT_MAX );
 
 		foreach ( [ 'add', 'update', 'delete' ] as $change ) {
-			add_action( $change . '_option_' . Settings::OPTION, [ $this, 'invalidate_rewrite_rules' ] );
+			add_action( $change . '_option_' . Settings::OPTION, [ $this, 'settings_changed' ] );
 		}
 		add_action( 'edited_term', [ $this, 'term_changed' ], 10, 3 );
 		add_action( 'delete_term', [ $this, 'term_changed' ], 10, 3 );
@@ -40,7 +40,7 @@ final class RandomArchives {
 		remove_filter( 'request', [ $this, 'filter_request' ], PHP_INT_MAX );
 
 		foreach ( [ 'add', 'update', 'delete' ] as $change ) {
-			remove_action( $change . '_option_' . Settings::OPTION, [ $this, 'invalidate_rewrite_rules' ] );
+			remove_action( $change . '_option_' . Settings::OPTION, [ $this, 'settings_changed' ] );
 		}
 		remove_action( 'edited_term', [ $this, 'term_changed' ] );
 		remove_action( 'delete_term', [ $this, 'term_changed' ] );
@@ -150,7 +150,20 @@ final class RandomArchives {
 		return $allowed;
 	}
 
-	/** Invalidate this site's saved rules after settings change. */
+	/** Rebuild WPML routes before a translated request can regenerate them in its own context. */
+	public function settings_changed(): void {
+		if (
+			has_filter( 'wpml_language_is_active' ) && did_action( 'wp_loaded' ) &&
+			( ! is_multisite() || ! ms_is_switched() )
+		) {
+			flush_rewrite_rules( false );
+			return;
+		}
+
+		$this->invalidate_rewrite_rules();
+	}
+
+	/** Invalidate this site's saved rules. */
 	public function invalidate_rewrite_rules(): void {
 		delete_option( 'rewrite_rules' );
 	}

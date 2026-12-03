@@ -4,7 +4,7 @@ Tags: random content, random posts, redirects, random url, multisite
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.4
+Stable tag: 1.3.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,10 @@ Deactivate the plugin to restore the core behavior. Other code on your site may 
 The plugin makes no external requests and adds no tracking. Archive selections are stored in a WordPress option for the current site. WordPress rebuilds the site's permalink rules after changes to the selections.
 
 == Changelog ==
+
+= 1.3.5 =
+* Fixed an issue where WPML archive random links returned a 404 after changing the allowed archives.
+* Made archive settings available on WordPress 7.1 so selections can be saved before upgrading.
 
 = 1.3.4 =
 * Added WPML compatibility.
