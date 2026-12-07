@@ -18,6 +18,8 @@ Disable Random Content turns off WordPress 7.2's built-in random redirects as so
 
 Choose **Selected archives only** under **Settings > Disable Random Content** and select the archives you want to allow. For example, selecting Blog enables its random URL, such as `/random/category/blog/`. The **Check** tab shows the effective WordPress mode and checks the public site-wide random URLs.
 
+**Page caching.** You can keep page caching enabled with Breeze, WP Super Cache, W3 Total Cache, Jetpack Boost, FlyingPress, and WP Rocket. If you allow random links for Blog, visitors can browse the cached archive at `/category/blog/` or open a random post from that category using `/random/category/blog/` or `/category/blog/?random=1`. If you use custom query string rules, let requests with the `random` parameter bypass the page cache.
+
 You can activate the plugin on WordPress 7.1 ahead of the upgrade, either for one site or across a Multisite network. It starts controlling random redirects when the site runs WordPress 7.2 or later.
 
 Start the [Live Preview](https://wordpress.org/plugins/disable-random-content/?preview=1) and click **Open demo homepage** to try both links. The [setup guide](https://kagg.eu/how-to-disable-random-in-wordpress-7-2/) covers installation and Multisite.
@@ -128,6 +130,7 @@ Running a check in the admin requests the site's public random URLs. The plugin 
 * The Check tab now respects published content at `/random/`. WP-CLI text output flags unexpected HTTP responses.
 * Added a redirect mode selector for site-wide blocking, selected archives, or site-wide redirects. Archive selections are kept when switching modes.
 * Improved design of admin pages.
+* Tested both random URL formats for selected categories with Breeze 2.6.5, WP Super Cache 3.1.5, W3 Total Cache 2.11.1, Jetpack Boost 4.9.0, FlyingPress 5.6.7, and WP Rocket 3.24.3 on WordPress 7.2 release candidates.
 
 = 1.3.5 =
 * Fixed an issue where WPML archive random links returned a 404 after changing the allowed archives.
