@@ -127,10 +127,10 @@ Running a check in the admin requests the site's public random URLs. The plugin 
 = 1.4.0 =
 * Added `wp random-content` commands to check status, enable or disable site-wide redirects, and allow redirects for selected post and WooCommerce product categories.
 * Added the read-only `disable-random-content/get-status` ability.
-* The Check tab now respects published content at `/random/`. WP-CLI text output flags unexpected HTTP responses.
 * Added a redirect mode selector for site-wide blocking, selected archives, or site-wide redirects. Archive selections are kept when switching modes.
+* The Check tab now respects published content at `/random/`. WP-CLI text output flags unexpected HTTP responses.
 * Improved design of admin pages.
-* Tested both random URL formats for selected categories with Breeze 2.6.5, WP Super Cache 3.1.5, W3 Total Cache 2.11.1, Jetpack Boost 4.9.0, FlyingPress 5.6.7, and WP Rocket 3.24.3 on WordPress 7.2 release candidates.
+* Tested both random URL formats for selected categories with Breeze, WP Super Cache, W3 Total Cache, Jetpack Boost, FlyingPress, and WP Rocket.
 
 = 1.3.5 =
 * Fixed an issue where WPML archive random links returned a 404 after changing the allowed archives.
