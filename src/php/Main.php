@@ -5,8 +5,12 @@
  * @package DisableRandomContent
  */
 
+// phpcs:ignore Generic.Commenting.DocComment.MissingShort
+/** @noinspection PhpUndefinedClassInspection */
+
 namespace KAGG\DisableRandomContent;
 
+use WP_CLI;
 use WP_Rewrite;
 
 /**
@@ -43,6 +47,12 @@ final class Main {
 		$this->archives->init();
 
 		add_action( 'init', [ $this, 'maybe_migrate_rewrite_rules' ] );
+		add_action( 'wp_abilities_api_categories_init', [ Diagnostics::class, 'register_ability_category' ] );
+		add_action( 'wp_abilities_api_init', [ Diagnostics::class, 'register_ability' ] );
+
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			WP_CLI::add_command( 'random-content', Command::class );
+		}
 
 		if ( is_admin() ) {
 			( new Settings() )->init();

@@ -5,6 +5,7 @@
 	<file>plugin.php</file>
 	<file>src</file>
 	<file>tests</file>
+	<exclude-pattern>*/assets/*</exclude-pattern>
 	<exclude-pattern>*/tests/php/integration/_config/params.local.php</exclude-pattern>
 	<arg name="extensions" value="php"/>
 	<arg name="basepath" value="./"/>

@@ -13,11 +13,14 @@ use WP_Taxonomy;
 use WP_Term;
 
 /**
- * Stores the two archive selections in a single site option.
+ * Stores redirect policy and archive selections in a single site option.
  */
 final class Settings {
 	/** Settings page slug and option group. */
-	private const PAGE = 'disable-random-content';
+	public const PAGE = 'disable-random-content';
+
+	/** Redirect check tab slug. */
+	private const DIAGNOSTICS_TAB = 'check';
 
 	/** Site option name. */
 	public const OPTION = 'disable_random_content_settings';
@@ -32,6 +35,7 @@ final class Settings {
 		add_action( 'admin_menu', [ $this, 'add_page' ] );
 		add_action( 'admin_init', [ $this, 'register_fields' ] );
 		add_filter( 'plugin_action_links_' . plugin_basename( DISABLE_RANDOM_CONTENT_FILE ), [ $this, 'add_settings_link' ] );
+		add_action( 'admin_post_' . DiagnosticsAdmin::ACTION, [ DiagnosticsAdmin::class, 'run' ] );
 
 		if ( defined( 'DISABLE_RANDOM_CONTENT_DEMO' ) && true === DISABLE_RANDOM_CONTENT_DEMO ) {
 			add_action( 'admin_notices', [ $this, 'render_demo_notice' ] );
@@ -50,6 +54,15 @@ final class Settings {
 					[],
 					DISABLE_RANDOM_CONTENT_VERSION
 				);
+				if ( ! self::is_diagnostics() ) {
+					wp_enqueue_script(
+						self::PAGE,
+						DISABLE_RANDOM_CONTENT_URL . '/assets/js/settings.js',
+						[],
+						DISABLE_RANDOM_CONTENT_VERSION,
+						true
+					);
+				}
 			}
 		);
 	}
@@ -67,7 +80,7 @@ final class Settings {
 		$attributes = '';
 
 		if ( ! method_exists( WP_Rewrite::class, 'get_random_base' ) ) {
-			$message    = esc_html__( 'Random redirects require WordPress 7.2. Open Site Settings in the Playground toolbar at the bottom. Under WordPress Version, choose 7.2 or a 7.2 release candidate, then click Create a fresh Playground.', 'disable-random-content' );
+			$message    = esc_html__( 'Random redirects require WordPress 7.2. Open a fresh demo to try them with sample posts and archive settings.', 'disable-random-content' );
 			$url        = add_query_arg(
 				[
 					'wp'            => 'beta',
@@ -93,17 +106,44 @@ final class Settings {
 	}
 
 	/**
-	 * Read the selections for the current site.
+	 * Read the settings for the current site.
 	 *
-	 * @return array{terms: int[], post_types: string[]} Site settings.
+	 * @return array Site settings.
 	 */
 	public static function get(): array {
 		$settings = (array) get_option( self::OPTION, [] );
 
-		return [
+		$selections = [
 			'terms'      => array_filter( (array) ( $settings['terms'] ?? [] ), 'is_int' ),
 			'post_types' => array_filter( (array) ( $settings['post_types'] ?? [] ), 'is_string' ),
 		];
+
+		return self::with_mode( $selections, $settings['mode'] ?? null );
+	}
+
+	/**
+	 * Read the redirect policy, including settings saved before explicit modes existed.
+	 *
+	 * @param array $settings Site settings.
+	 * @return string Configured mode.
+	 */
+	public static function mode( array $settings ): string {
+		return $settings['mode'] ?? ( $settings['terms'] || $settings['post_types'] ? 'selected' : 'disabled' );
+	}
+
+	/**
+	 * Store a mode only when it differs from what the archive selections imply.
+	 *
+	 * @param array $settings Archive selections.
+	 * @param mixed $mode     Requested mode.
+	 * @return array Site settings.
+	 */
+	private static function with_mode( array $settings, $mode ): array {
+		if ( 'enabled' === $mode || ( 'disabled' === $mode && ( $settings['terms'] || $settings['post_types'] ) ) ) {
+			$settings['mode'] = $mode;
+		}
+
+		return $settings;
 	}
 
 	/**
@@ -157,6 +197,31 @@ final class Settings {
 	}
 
 	/**
+	 * Get the URL of the settings or redirect check page.
+	 *
+	 * @param bool $diagnostics Whether to open the redirect check.
+	 * @return string Admin page URL.
+	 */
+	public static function page_url( bool $diagnostics = false ): string {
+		$args = [ 'page' => self::PAGE ];
+		if ( $diagnostics ) {
+			$args['tab'] = self::DIAGNOSTICS_TAB;
+		}
+
+		return add_query_arg( $args, admin_url( 'options-general.php' ) );
+	}
+
+	/**
+	 * Check which page was requested.
+	 *
+	 * @return bool Whether to render the redirect check page.
+	 */
+	private static function is_diagnostics(): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The tab only selects the view.
+		return isset( $_GET['tab'] ) && self::DIAGNOSTICS_TAB === sanitize_key( wp_unslash( $_GET['tab'] ) );
+	}
+
+	/**
 	 * Add a shortcut to the site settings from its plugins list.
 	 *
 	 * @param array $links Plugin action links.
@@ -169,7 +234,7 @@ final class Settings {
 			$links = [
 				'settings' => sprintf(
 					'<a href="%s">%s</a>',
-					esc_url( admin_url( 'options-general.php?page=' . self::PAGE ) ),
+					esc_url( self::page_url() ),
 					esc_html__( 'Settings', 'disable-random-content' )
 				),
 			] + $links;
@@ -187,9 +252,14 @@ final class Settings {
 			'archives',
 			__( 'Allowed archives', 'disable-random-content' ),
 			static function (): void {
+				echo '<p>' . esc_html__( 'With no archives selected, random redirects stay off.', 'disable-random-content' ) . '</p>';
 				echo '<p>' . esc_html__( 'Hold Ctrl or Command while clicking to change individual selections.', 'disable-random-content' ) . '</p>';
 			},
-			self::PAGE
+			self::PAGE,
+			[
+				'before_section' => '<div id="drc-archive-fields">',
+				'after_section'  => '</div>',
+			]
 		);
 
 		$fields = [
@@ -215,7 +285,7 @@ final class Settings {
 	 *
 	 * @param mixed $input Submitted settings.
 	 *
-	 * @return array{terms: int[], post_types: string[]} Valid settings.
+	 * @return array Valid settings.
 	 */
 	public function sanitize( $input ): array {
 		$terms = [];
@@ -238,39 +308,79 @@ final class Settings {
 		sort( $terms, SORT_NUMERIC );
 		sort( $post_types, SORT_STRING );
 
-		return [
-			'terms'      => $terms,
-			'post_types' => $post_types,
-		];
+		return self::with_mode(
+			[
+				'terms'      => $terms,
+				'post_types' => $post_types,
+			],
+			$input['mode'] ?? null
+		);
 	}
 
 	/**
-	 * Render the settings form below the notices printed by WordPress.
+	 * Render the requested admin page below the notices printed by WordPress.
 	 */
 	public function render_page(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 
-		$random_redirects_available = method_exists( WP_Rewrite::class, 'get_random_base' );
+		$diagnostics = self::is_diagnostics();
 		?>
 		<div class="wrap drc-settings">
 			<h1 class="drc-settings-header"><span class="drc-settings-icon" aria-hidden="true"></span><?php esc_html_e( 'Disable Random Content', 'disable-random-content' ); ?></h1>
-			<div class="notice notice-info inline">
-				<p>
-					<?php if ( $random_redirects_available ) : ?>
-						<strong><?php esc_html_e( 'All settings are optional.', 'disable-random-content' ); ?></strong>
-						<?php esc_html_e( 'On activation, this plugin disables all built-in WordPress random content redirects. Use the settings below to allow redirects for individual archives.', 'disable-random-content' ); ?>
-					<?php else : ?>
-						<?php esc_html_e( 'These archive settings take effect on WordPress 7.2 or later. You can save your selections before upgrading.', 'disable-random-content' ); ?>
-					<?php endif; ?>
-				</p>
-			</div>
+			<nav class="drc-settings-nav" aria-label="<?php esc_attr_e( 'Disable Random Content sections', 'disable-random-content' ); ?>">
+				<a href="<?php echo esc_url( self::page_url() ); ?>" aria-current="<?php echo $diagnostics ? 'false' : 'page'; ?>"><?php esc_html_e( 'Settings', 'disable-random-content' ); ?></a>
+				<a href="<?php echo esc_url( self::page_url( true ) ); ?>" aria-current="<?php echo $diagnostics ? 'page' : 'false'; ?>"><?php esc_html_e( 'Check', 'disable-random-content' ); ?></a>
+			</nav>
+			<?php
+			if ( $diagnostics ) {
+				DiagnosticsAdmin::render();
+			} else {
+				$this->render_settings();
+			}
+			?>
+		</div>
+		<?php
+	}
+
+	/** Render the notice and archive settings form. */
+	private function render_settings(): void {
+		?>
+		<div class="notice notice-info inline">
+			<p>
+				<?php if ( method_exists( WP_Rewrite::class, 'get_random_base' ) ) : ?>
+					<strong><?php esc_html_e( 'All settings are optional.', 'disable-random-content' ); ?></strong>
+					<?php esc_html_e( 'Random redirects are off by default. Choose a mode below.', 'disable-random-content' ); ?>
+				<?php else : ?>
+					<?php esc_html_e( 'Settings take effect in WordPress 7.2 or later. You can save them now.', 'disable-random-content' ); ?>
+				<?php endif; ?>
+			</p>
+		</div>
+		<section class="drc-settings-panel" id="drc-settings" aria-labelledby="drc-settings-title">
+			<h2 id="drc-settings-title"><?php esc_html_e( 'Redirect settings', 'disable-random-content' ); ?></h2>
 			<form action="<?php echo esc_url( admin_url( 'options.php' ) ); ?>" method="post">
 				<?php settings_fields( self::PAGE ); ?>
+				<?php $this->render_mode(); ?>
 				<?php do_settings_sections( self::PAGE ); ?>
 				<?php submit_button(); ?>
 			</form>
+		</section>
+		<?php
+	}
+
+	/** Show the current policy and keep archive selections editable in every mode. */
+	private function render_mode(): void {
+		$mode = self::mode( self::get() );
+		?>
+		<div class="drc-mode-field">
+			<label for="drc-redirect-mode"><?php esc_html_e( 'Random redirects', 'disable-random-content' ); ?></label>
+			<select name="<?php echo esc_attr( self::OPTION . '[mode]' ); ?>" id="drc-redirect-mode" aria-describedby="drc-mode-help">
+				<option value="disabled" <?php selected( $mode, 'disabled' ); ?>><?php esc_html_e( 'Disabled', 'disable-random-content' ); ?></option>
+				<option value="selected" <?php selected( $mode, 'selected' ); ?>><?php esc_html_e( 'Selected archives only', 'disable-random-content' ); ?></option>
+				<option value="enabled" <?php selected( $mode, 'enabled' ); ?>><?php esc_html_e( 'Enabled site-wide', 'disable-random-content' ); ?></option>
+			</select>
+			<p class="description" id="drc-mode-help"><?php esc_html_e( 'Archive selections are kept when you switch modes.', 'disable-random-content' ); ?></p>
 		</div>
 		<?php
 	}

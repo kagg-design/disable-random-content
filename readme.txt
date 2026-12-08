@@ -4,7 +4,7 @@ Tags: random content, random posts, redirects, random url, multisite
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.5
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,13 +16,15 @@ Disable Random Content turns off WordPress 7.2's built-in random redirects as so
 
 **WooCommerce and Multisite.** Keep a random link for a selected WooCommerce product category. On Multisite, each site has its own archive selection.
 
-Choose the archives you want to allow under **Settings > Disable Random Content**. For example, selecting Blog enables its random URL, such as `/random/category/blog/`.
+Choose **Selected archives only** under **Settings > Disable Random Content** and select the archives you want to allow. For example, selecting Blog enables its random URL, such as `/random/category/blog/`. The **Check** tab shows the effective WordPress mode and checks the public site-wide random URLs.
+
+**Page caching.** You can keep page caching enabled with Breeze, WP Super Cache, W3 Total Cache, Jetpack Boost, FlyingPress, and WP Rocket. If you allow random links for Blog, visitors can browse the cached archive at `/category/blog/` or open a random post from that category using `/random/category/blog/` or `/category/blog/?random=1`. If you use custom query string rules, let requests with the `random` parameter bypass the page cache.
 
 You can activate the plugin on WordPress 7.1 ahead of the upgrade, either for one site or across a Multisite network. It starts controlling random redirects when the site runs WordPress 7.2 or later.
 
 Start the [Live Preview](https://wordpress.org/plugins/disable-random-content/?preview=1) and click **Open demo homepage** to try both links. The [setup guide](https://kagg.eu/how-to-disable-random-in-wordpress-7-2/) covers installation and Multisite.
 
-If the demo opens on an earlier WordPress version, open **Site Settings** in the Playground toolbar, select WordPress 7.2 or later, and click **Apply to this Playground**.
+If the demo says random redirects require a newer WordPress version, [open the WordPress 7.2 demo directly](https://playground.wordpress.net/?wp=beta&url=%2F&blueprint-url=https%3A%2F%2Fwordpress.org%2Fplugins%2Fwp-json%2Fplugins%2Fv1%2Fplugin%2Fdisable-random-content%2Fblueprint.json).
 
 === What it does ===
 
@@ -82,7 +84,7 @@ Yes. Activate the plugin across the network to disable the built-in random redir
 
 = Can I keep a random link for just one category? =
 
-Yes. In Settings > Disable Random Content, select just the category you want to allow. For example, selecting Blog enables `/random/category/blog/` and `/category/blog/?random`. The site-wide `/random/` stays disabled.
+Yes. In Settings > Disable Random Content, choose **Selected archives only** and select the category you want to allow. For example, selecting Blog enables `/random/category/blog/` and `/category/blog/?random`. The site-wide `/random/` stays disabled.
 
 WordPress can pick posts from subcategories when choosing from a parent category. To enable a subcategory's own random link, select that subcategory separately. You can also allow links for specific tags and other eligible archives.
 
@@ -91,6 +93,12 @@ On a WooCommerce site, select only the Blog category to keep its random link and
 To keep a random link for one product category, select it under **Product categories** and leave the **Products** post type archive unselected. The selected category can open a random product while the shop and other categories continue to open as usual.
 
 For a custom post type, select its archive under **Post type archives**. For example, with the default random base, allowing an eligible Projects archive with the slug `projects` enables `/random/projects/` and `/projects/?random=1`. A post type appears in the list when it is publicly queryable, has an archive, and supports random selection in WordPress.
+
+= Can a published post marked `noindex` still appear in a random redirect? =
+
+Yes. WordPress can still pick an eligible `noindex` post from an allowed archive. For example, a post in both Blog and Reference may be picked from Blog when you allow only Blog. To keep that post out of random picks, leave random redirects disabled or allow only archives that exclude the post.
+
+The destination page keeps its existing `noindex` directive.
 
 = Why isn't a selected archive redirecting? =
 
@@ -110,9 +118,19 @@ Deactivate the plugin to restore the core behavior. Other code on your site may 
 
 = Does the plugin contact external services or store data? =
 
-The plugin makes no external requests and adds no tracking. Archive selections are stored in a WordPress option for the current site. WordPress rebuilds the site's permalink rules after changes to the selections.
+The plugin makes no requests to third-party services and adds no tracking. The redirect mode and archive selections are stored in a WordPress option for the current site. WordPress rebuilds the site's permalink rules after settings change.
+
+Running a check in the admin requests the site's public random URLs. The plugin caches the check time, HTTP statuses, redirect destinations, and error messages for up to 15 minutes in a WordPress transient. Users with permission to manage the site's options can see the results.
 
 == Changelog ==
+
+= 1.4.0 =
+* Added `wp random-content` commands to check status, enable or disable site-wide redirects, and allow redirects for selected post and WooCommerce product categories.
+* Added the read-only `disable-random-content/get-status` ability.
+* Added a redirect mode selector for site-wide blocking, selected archives, or site-wide redirects. Archive selections are kept when switching modes.
+* The Check tab now respects published content at `/random/`. WP-CLI text output flags unexpected HTTP responses.
+* Improved design of admin pages.
+* Tested both random URL formats for selected categories with Breeze, WP Super Cache, W3 Total Cache, Jetpack Boost, FlyingPress, and WP Rocket.
 
 = 1.3.5 =
 * Fixed an issue where WPML archive random links returned a 404 after changing the allowed archives.

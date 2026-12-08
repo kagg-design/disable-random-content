@@ -6,11 +6,28 @@ This WordPress plugin disables the random content redirects introduced in WordPr
 
 Composer autoloads the classes in `src/php/`. Run `composer install` before activating the plugin from a source checkout.
 
-In **Settings → Disable Random Content**, select individual categories, tags, other public taxonomy terms, or eligible post type archives to allow. An allowed archive works both with a random URL such as `/random/category/blog/` and with `?random` on its regular archive URL. The site-wide `/random/` stays disabled. Selections belong to each site in Multisite.
+In **Settings → Disable Random Content**, choose **Selected archives only** to allow individual categories, tags, other public taxonomy terms, or eligible post type archives. An allowed archive works both with a random URL such as `/random/category/blog/` and with `?random` on its regular archive URL. The site-wide `/random/` stays disabled in this mode. Selections belong to each site in Multisite.
 
 The plugin clears a site's saved rewrite rules after its settings change. On a multisite network, an activation change clears the rules on each affected site. WordPress regenerates the rules in each site's own context on its next request.
 
-An earlier callback that disables `wp_enable_random_content_redirect` also disables random redirects for selected archives. With empty settings, a later callback can explicitly re-enable the core feature. Refresh rewrite rules after changing such an override.
+The **Check** tab compares the saved mode with WordPress's effective mode and can inspect the public responses for `/random/`, `/?random=1`, and the configured random base. Other filters can change the effective mode. Refresh rewrite rules after changing such an override. On a local HTTPS site, WordPress must trust the site's certificate to run the HTTP check.
+
+## WP-CLI and Abilities API
+
+```sh
+wp random-content status
+wp random-content status --format=json
+wp random-content status --check-http --format=json
+wp random-content disable
+wp random-content enable
+wp random-content enable --category=news,guides --product-category=sale
+```
+
+The default status lists selected archives by name and slug, for example `Blog (category:blog)`. JSON status lists taxonomy archives under `allowed_taxonomy_archives`, with `id`, `taxonomy`, and `slug` for each selection. An archive that can no longer be resolved retains its saved ID and has `null` for its taxonomy and slug. Post type keys appear in `allowed_types`.
+
+Use category slugs. When you supply one or both category options, the command replaces the selected archives with those categories. A site-wide enable or disable keeps saved selections for later. On Multisite, add `--url=<site-url>` to target a specific site.
+
+The read-only ability `disable-random-content/get-status` reports the saved mode, effective mode, allowed archive IDs and types, and whether the modes disagree. It requires the `manage_options` capability and is available via an authenticated `GET /wp-json/wp-abilities/v1/abilities/disable-random-content/get-status/run`.
 
 ## Integration tests
 
