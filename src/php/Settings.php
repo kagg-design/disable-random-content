@@ -83,7 +83,7 @@ final class Settings {
 			$message    = esc_html__( 'Random redirects require WordPress 7.2. Open a fresh demo to try them with sample posts and archive settings.', 'disable-random-content' );
 			$url        = add_query_arg(
 				[
-					'wp'            => 'beta',
+					'wp'            => '7.2',
 					'url'           => rawurlencode( '/' ),
 					'blueprint-url' => rawurlencode( self::DEMO_BLUEPRINT_URL ),
 				],
