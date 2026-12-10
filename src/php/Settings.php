@@ -83,7 +83,7 @@ final class Settings {
 			$message    = esc_html__( 'Random redirects require WordPress 7.2. Open a fresh demo to try them with sample posts and archive settings.', 'disable-random-content' );
 			$url        = add_query_arg(
 				[
-					'wp'            => 'beta',
+					'wp'            => '7.2',
 					'url'           => rawurlencode( '/' ),
 					'blueprint-url' => rawurlencode( self::DEMO_BLUEPRINT_URL ),
 				],
@@ -111,7 +111,17 @@ final class Settings {
 	 * @return array Site settings.
 	 */
 	public static function get(): array {
-		$settings = (array) get_option( self::OPTION, [] );
+		return self::normalize( get_option( self::OPTION, [] ) );
+	}
+
+	/**
+	 * Normalize a settings value, including legacy options without an explicit mode.
+	 *
+	 * @param mixed $value Stored option value.
+	 * @return array Site settings.
+	 */
+	public static function normalize( $value ): array {
+		$settings = (array) $value;
 
 		$selections = [
 			'terms'      => array_filter( (array) ( $settings['terms'] ?? [] ), 'is_int' ),
