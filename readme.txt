@@ -41,7 +41,7 @@ It does not affect unrelated random-order queries in themes or other plugins.
 1. On a self-hosted WordPress site, go to Plugins > Add New Plugin and enter `slug:disable-random-content` in the keyword search field.
 2. Install and activate the plugin. On Multisite, activate it for one site or across the network.
 
-On WordPress.com, search for **Disable Random Content** by its full name in Plugins. Plugin installation is available on WordPress.com paid plans.
+On WordPress.com, open the [Disable Random Content listing](https://wordpress.com/plugins/disable-random-content) or search for **Disable Random Content** in your site's Plugins screen. Plugin installation is available on WordPress.com paid plans.
 
 No settings or manual permalink changes are required.
 
@@ -86,6 +86,8 @@ Yes. Activate the plugin across the network to disable the built-in random redir
 
 Yes. In Settings > Disable Random Content, choose **Selected archives only** and select the category you want to allow. For example, selecting Blog enables `/random/category/blog/` and `/category/blog/?random`. The site-wide `/random/` stays disabled.
 
+With Polylang, you can add `?random=1` to the archive's normal language-specific URL. For example, `/fr/category/journal/?random=1` redirects to a post in the selected French Journal category.
+
 WordPress can pick posts from subcategories when choosing from a parent category. To enable a subcategory's own random link, select that subcategory separately. You can also allow links for specific tags and other eligible archives.
 
 On a WooCommerce site, select only the Blog category to keep its random link and stop `/random/shop/` from choosing a product. Visitors can browse the store at its usual shop and product URLs.
@@ -108,9 +110,11 @@ Try the selected archive's random URL again. If the redirect is still missing, g
 
 = Why does /?random=1 still redirect with Jetpack or on WordPress.com? =
 
-Jetpack 16.4 and the legacy WordPress.com handler can redirect `/?random=1` separately from WordPress core. Test both `/random/` and `/?random=1` on your site after activating Disable Random Content.
+Jetpack 16.4 can redirect `/?random=1` through its own handler. On WordPress 7.2, [Jetpack 16.5 uses the WordPress core handler](https://github.com/Automattic/jetpack/pull/54665), so Disable Random Content can block the redirect or keep it for selected archives.
 
-[Jetpack's update to use the WordPress core handler](https://github.com/Automattic/jetpack/pull/54665) also applies the `jetpack_random_redirect_enabled` filter to core redirects. If a custom snippet returns false for that filter, review it when upgrading Jetpack. It can switch off random links for your selected archives too.
+Sites still using the legacy WordPress.com handler can also redirect `/?random=1` separately. After activating Disable Random Content, test both `/random/` and `/?random=1` as a logged-out visitor.
+
+Jetpack applies the `jetpack_random_redirect_enabled` filter to core redirects too. If a custom snippet returns false for this filter, it also switches off random links for selected archives.
 
 = Can I restore all of WordPress's built-in random redirects? =
 
