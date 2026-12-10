@@ -26,6 +26,8 @@ final class RandomArchives {
 		add_filter( 'random_rewrite_rules', [ $this, 'filter_rewrite_rules' ] );
 		add_filter( 'request', [ $this, 'filter_request' ], PHP_INT_MAX );
 
+		LiteSpeedCache::add_hooks();
+
 		foreach ( [ 'add', 'update', 'delete' ] as $change ) {
 			add_action( $change . '_option_' . Settings::OPTION, [ $this, 'settings_changed' ] );
 		}
@@ -38,6 +40,8 @@ final class RandomArchives {
 		remove_filter( 'wp_enable_random_content_redirect', [ $this, 'filter_enabled' ], 0 );
 		remove_filter( 'random_rewrite_rules', [ $this, 'filter_rewrite_rules' ] );
 		remove_filter( 'request', [ $this, 'filter_request' ], PHP_INT_MAX );
+
+		LiteSpeedCache::remove_hooks();
 
 		foreach ( [ 'add', 'update', 'delete' ] as $change ) {
 			remove_action( $change . '_option_' . Settings::OPTION, [ $this, 'settings_changed' ] );
@@ -99,8 +103,6 @@ final class RandomArchives {
 	 * @return array<string, string> Rules for the selected archives.
 	 */
 	private function allowed_rewrite_rules( array $rules, array $settings ): array {
-		global $wp_rewrite;
-
 		$allowed = [];
 		foreach ( $rules as $regex => $destination ) {
 			wp_parse_str( (string) wp_parse_url( $destination, PHP_URL_QUERY ), $query_vars );
@@ -110,26 +112,12 @@ final class RandomArchives {
 		}
 
 		foreach ( $settings['terms'] as $term_id ) {
-			$term     = get_term( $term_id );
-			$taxonomy = $term instanceof WP_Term ? get_taxonomy( $term->taxonomy ) : false;
-			if ( ! $taxonomy || empty( $taxonomy->rewrite['slug'] ) ) {
+			$term = get_term( $term_id );
+			$path = $term instanceof WP_Term ? self::term_random_path( $term ) : '';
+			if ( '' === $path ) {
 				continue;
 			}
 
-			$slug = $term->slug;
-			if ( ! empty( $taxonomy->rewrite['hierarchical'] ) ) {
-				$path = get_term_parents_list(
-					$term_id,
-					$term->taxonomy,
-					[
-						'format' => 'slug',
-						'link'   => false,
-					]
-				);
-				$slug = is_string( $path ) ? rtrim( $path, '/' ) : $slug;
-			}
-
-			$path = $wp_rewrite->root . $wp_rewrite->get_random_base() . '/' . $taxonomy->rewrite['slug'] . '/' . $slug;
 			foreach ( $rules as $regex => $destination ) {
 				if ( ! preg_match( "#^$regex#", $path, $matches ) ) {
 					continue;
@@ -146,6 +134,45 @@ final class RandomArchives {
 		}
 
 		return $allowed;
+	}
+
+	/**
+	 * Get the path of a term's pretty random URL relative to the site.
+	 *
+	 * @param WP_Term $term Archive term.
+	 * @return string Path, or an empty string if the taxonomy has no pretty route.
+	 */
+	public static function term_random_path( WP_Term $term ): string {
+		$taxonomy = get_taxonomy( $term->taxonomy );
+		if ( ! $taxonomy || empty( $taxonomy->rewrite['slug'] ) ) {
+			return '';
+		}
+
+		$slug = $term->slug;
+		if ( ! empty( $taxonomy->rewrite['hierarchical'] ) ) {
+			$path = get_term_parents_list(
+				$term->term_id,
+				$term->taxonomy,
+				[
+					'format' => 'slug',
+					'link'   => false,
+				]
+			);
+			$slug = is_string( $path ) ? rtrim( $path, '/' ) : $slug;
+		}
+
+		return self::random_base_path() . '/' . $taxonomy->rewrite['slug'] . '/' . $slug;
+	}
+
+	/**
+	 * Get the path prefix shared by WordPress's pretty random URLs.
+	 *
+	 * @return string Path relative to the site without a trailing slash.
+	 */
+	public static function random_base_path(): string {
+		global $wp_rewrite;
+
+		return $wp_rewrite->root . $wp_rewrite->get_random_base();
 	}
 
 	/** Rebuild WPML routes before a translated request can regenerate them in its own context. */

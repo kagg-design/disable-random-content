@@ -111,7 +111,17 @@ final class Settings {
 	 * @return array Site settings.
 	 */
 	public static function get(): array {
-		$settings = (array) get_option( self::OPTION, [] );
+		return self::normalize( get_option( self::OPTION, [] ) );
+	}
+
+	/**
+	 * Normalize a settings value, including legacy options without an explicit mode.
+	 *
+	 * @param mixed $value Stored option value.
+	 * @return array Site settings.
+	 */
+	public static function normalize( $value ): array {
+		$settings = (array) $value;
 
 		$selections = [
 			'terms'      => array_filter( (array) ( $settings['terms'] ?? [] ), 'is_int' ),
