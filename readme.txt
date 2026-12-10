@@ -124,6 +124,9 @@ Running a check in the admin requests the site's public random URLs. The plugin 
 
 == Changelog ==
 
+= 1.4.1 =
+* Added targeted LiteSpeed Cache purging for both pretty and query-string random URLs when redirect settings change in the admin or via WP-CLI.
+
 = 1.4.0 =
 * Added `wp random-content` commands to check status, enable or disable site-wide redirects, and allow redirects for selected post and WooCommerce product categories.
 * Added the read-only `disable-random-content/get-status` ability.
