@@ -54,10 +54,10 @@ jobs:
           composer install --no-interaction --prefer-dist --no-progress
           composer check-platform-reqs
 
-      - name: Download WordPress 7.2 Beta 4
+      - name: Download WordPress 7.2
         run: |
-          curl -fsSLo wordpress.zip https://wordpress.org/wordpress-7.2-beta4.zip
-          echo '4e94811cf6b95ec082e024b00f58ddcdd9f3c706  wordpress.zip' | sha1sum -c -
+          curl -fsSLo wordpress.zip https://downloads.wordpress.org/release/wordpress-7.2.zip
+          echo '9f3496c6e1d8f6a7d7fe14fffaf9d67af2cb8e17  wordpress.zip' | sha1sum -c -
           unzip -q wordpress.zip
 
       - name: Run PHPCS and WordPress tests

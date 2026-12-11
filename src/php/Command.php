@@ -23,7 +23,7 @@ final class Command {
 	 * ## OPTIONS
 	 *
 	 * [--check-http]
-	 * : Also request the public, site-wide random URLs.
+	 * : Also request the site-wide random URLs and one allowed archive on this domain, when available.
 	 *
 	 * [--format=<format>]
 	 * : Output format. JSON lists taxonomy archives with their IDs, taxonomies, and slugs.

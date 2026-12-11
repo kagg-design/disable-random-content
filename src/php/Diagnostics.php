@@ -8,6 +8,7 @@
 namespace KAGG\DisableRandomContent;
 
 use WP_Rewrite;
+use WP_Term;
 
 /**
  * Shares redirect status between the settings screen, Abilities API, and WP-CLI.
@@ -102,7 +103,7 @@ final class Diagnostics {
 	}
 
 	/**
-	 * Inspect the first unauthenticated HTTP response from each global random URL.
+	 * Inspect global random URLs and one allowed archive on the current origin.
 	 *
 	 * @param array $status Site status from status().
 	 * @return array HTTP results.
@@ -122,7 +123,7 @@ final class Diagnostics {
 
 		$results = [];
 		foreach ( array_unique( [ '/random/', '/?random=1', $status['random_path'] ] ) as $path ) {
-			$result         = self::probe( $path );
+			$result         = self::probe( home_url( $path ), $path );
 			$expects_random = $site_wide && ( '/?random=1' === $path || ( $pretty_redirect && $status['random_path'] === $path ) );
 
 			$result['unexpected'] = $expects_random
@@ -131,18 +132,73 @@ final class Diagnostics {
 			$results[]            = $result;
 		}
 
+		if ( 'selected' === $status['configured_mode'] ) {
+			$archive = self::sample_archive_url( $status );
+			if ( '' !== $archive && home_url( '/?random=1' ) !== $archive ) {
+				$result               = self::probe( $archive, wp_make_link_relative( $archive ) );
+				$result['unexpected'] = in_array( $result['result'], [ 'no_redirect', 'redirect' ], true );
+				$results[]            = $result;
+			}
+		}
+
 		return $results;
 	}
 
 	/**
-	 * Check a site-relative path, without following redirects or sending login cookies.
+	 * Find a saved archive with a public URL on this site's origin.
 	 *
-	 * @param string $path Site-relative random URL.
+	 * @param array $status Site status from status().
+	 * @return string An archive URL with the random flag, or an empty string.
+	 */
+	private static function sample_archive_url( array $status ): string {
+		$origin_keys = array_flip( [ 'scheme', 'host', 'port' ] );
+		$origin      = array_intersect_key( wp_parse_url( $status['site_url'] ) ?: [], $origin_keys );
+		$same_origin = static fn( $link ): bool => is_string( $link ) &&
+			isset( $origin['scheme'], $origin['host'] ) &&
+			array_intersect_key( wp_parse_url( $link ) ?: [], $origin_keys ) === $origin;
+
+		$link = WPML::with_original_terms(
+			static function () use ( $status, $same_origin ): string {
+				foreach ( $status['allowed_terms'] as $term_id ) {
+					$term     = get_term( $term_id );
+					$taxonomy = $term instanceof WP_Term ? get_taxonomy( $term->taxonomy ) : false;
+					if ( ! $taxonomy || ! Settings::supports_taxonomy( $taxonomy ) ) {
+						continue;
+					}
+
+					$link = get_term_link( $term );
+					if ( $same_origin( $link ) ) {
+						return $link;
+					}
+				}
+				return '';
+			}
+		);
+
+		if ( '' !== $link ) {
+			return add_query_arg( 'random', '1', $link );
+		}
+
+		foreach ( array_intersect( $status['allowed_types'], array_keys( Settings::post_types() ) ) as $name ) {
+			$link = get_post_type_archive_link( $name );
+			if ( $same_origin( $link ) ) {
+				return add_query_arg( 'random', '1', $link );
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Check a public URL without following redirects or sending login cookies.
+	 *
+	 * @param string $url  Public URL to request.
+	 * @param string $path Path to show in the result.
 	 * @return array Observed result.
 	 */
-	private static function probe( string $path ): array {
+	private static function probe( string $url, string $path ): array {
 		$response = wp_safe_remote_get(
-			home_url( $path ),
+			$url,
 			[
 				'redirection'         => 0,
 				'timeout'             => 3,

@@ -6,6 +6,8 @@ This WordPress plugin disables the random content redirects introduced in WordPr
 
 Composer autoloads the classes in `src/php/`. Run `composer install` before activating the plugin from a source checkout.
 
+For a WordPress project that already uses [WP Packages](https://wp-packages.org/docs), run `composer require wp-plugin/disable-random-content`. If your project uses [WPackagist](https://wpackagist.org/), run `composer require wpackagist-plugin/disable-random-content`. Deploy the updated `composer.json` and `composer.lock` together, then activate the plugin in WordPress or with `wp plugin activate disable-random-content`.
+
 In **Settings → Disable Random Content**, choose **Selected archives only** to allow individual categories, tags, other public taxonomy terms, or eligible post type archives. An allowed archive works both with a random URL such as `/random/category/blog/` and with `?random` on its regular archive URL. The site-wide `/random/` stays disabled in this mode. Selections belong to each site in Multisite.
 
 The plugin clears a site's saved rewrite rules after its settings change. On a multisite network, an activation change clears the rules on each affected site. WordPress regenerates the rules in each site's own context on its next request.
@@ -28,6 +30,27 @@ The default status lists selected archives by name and slug, for example `Blog (
 Use category slugs. When you supply one or both category options, the command replaces the selected archives with those categories. A site-wide enable or disable keeps saved selections for later. On Multisite, add `--url=<site-url>` to target a specific site.
 
 The read-only ability `disable-random-content/get-status` reports the saved mode, effective mode, allowed archive IDs and types, and whether the modes disagree. It requires the `manage_options` capability and is available via an authenticated `GET /wp-json/wp-abilities/v1/abilities/disable-random-content/get-status/run`.
+
+### WordPress MCP Adapter
+
+To make the status ability discoverable through the [WordPress MCP Adapter](https://wordpress.org/plugins/mcp-adapter/), save the following as `wp-content/mu-plugins/enable-drc-mcp.php`:
+
+```php
+<?php
+add_filter(
+	'wp_register_ability_args',
+	static function ( array $args, string $name ): array {
+		if ( 'disable-random-content/get-status' === $name ) {
+			$args['meta']['mcp']['public'] = true;
+		}
+		return $args;
+	},
+	10,
+	2
+);
+```
+
+On the default MCP server, call `mcp-adapter-execute-ability` with `ability_name` set to `disable-random-content/get-status` and `parameters` set to `{}`. Connected users can discover the name, and reading the status still requires `manage_options`. Verified with MCP Adapter 0.7.3 on WordPress 7.2.
 
 ## Integration tests
 
