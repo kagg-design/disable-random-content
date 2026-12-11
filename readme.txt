@@ -14,7 +14,7 @@ Disable Random Content turns off /random/ and random post redirects in WordPress
 
 Disable Random Content removes WordPress's built-in random post redirects as soon as you activate it. You can still link to random posts from selected categories, tags, and other archives, including on sites that use **WPML** or **Polylang**. For example, on a WPML site you can allow a random link for your English Blog category while keeping random redirects disabled on its translated archives and at the site-wide `/random/` URL.
 
-**WooCommerce and Multisite.** Keep a random link for a selected WooCommerce product category. On Multisite, each site has its own archive selection.
+**WooCommerce and Multisite.** Keep a random link for a selected WooCommerce product category or brand. On Multisite, each site has its own archive selection.
 
 In [Live Preview](https://wordpress.org/plugins/disable-random-content/?preview=1), click **Open demo homepage** to compare the disabled site-wide `/random/` and `/?random=1` redirects with a working random link for the Blog category. If Playground opens on an older WordPress version, [launch the WordPress 7.2 demo](https://playground.wordpress.net/?wp=7.2&url=%2F&blueprint-url=https%3A%2F%2Fwordpress.org%2Fplugins%2Fwp-json%2Fplugins%2Fv1%2Fplugin%2Fdisable-random-content%2Fblueprint.json).
 
@@ -107,6 +107,8 @@ On a WooCommerce site, select only the Blog category to keep its random link and
 
 To keep a random link for one product category, select it under **Product categories** and leave the **Products** post type archive unselected. The selected category can open a random product while the shop and other categories continue to open as usual.
 
+To keep a random link for one brand, select it under **Brands** and leave the **Products** post type archive unselected. With the default URL bases, `/random/brand/northwind/` can open a Northwind product. Customers can still browse all brand archives and product pages at their usual addresses.
+
 For a custom post type, select its archive under **Post type archives**. For example, with the default random base, allowing an eligible Projects archive with the slug `projects` enables `/random/projects/` and `/projects/?random=1`. A post type appears in the list when it is publicly queryable, has an archive, and supports random selection in WordPress.
 
 = Can a published post marked `noindex` still appear in a random redirect? =
@@ -158,6 +160,15 @@ The plugin makes no requests to third-party services and adds no tracking. The r
 Running a check in the admin requests the site's public random URLs. The plugin caches the check time, HTTP statuses, redirect destinations, and error messages for up to 15 minutes in a WordPress transient. Users with permission to manage the site's options can see the results.
 
 == Changelog ==
+
+= 1.5.0 =
+* The Check tab and `wp random-content status --check-http` now test one allowed archive on the current site alongside the site-wide random URLs. They flag unexpected responses even when the saved and effective modes match.
+* Fixed selected archive redirects when Yoast SEO's Advanced URL cleanup strips `?random=1`.
+* Added Bogo compatibility for random links on language-specific archives that use `?random=1`.
+* Updated Live Preview to demonstrate both site-wide random URL formats and keep the demo links working across site languages. The Check tab directs Playground visitors to the demo links. Added a link to import the demo into WordPress Studio.
+* Verified compatibility with WP Fastest Cache and WP-Optimize and documented the cache exclusions for Cache Enabler.
+* Documented WooCommerce brand archives, TranslatePress behavior, and how to switch from No Random Posts on Multisite.
+* Documented Composer installation and opt-in access to the existing status ability through the WordPress MCP Adapter.
 
 = 1.4.1 =
 * Added targeted LiteSpeed Cache purging for both pretty and query-string random URLs when redirect settings change in the admin or via WP-CLI.
