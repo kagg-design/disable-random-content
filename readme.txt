@@ -8,25 +8,23 @@ Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Disable Random Content turns off WordPress 7.2 random redirects. Keep random links for selected archives. Works with WPML and Polylang.
+Disable Random Content turns off /random/ and random post redirects in WordPress 7.2. Keep links for selected archives. Works with WPML and Polylang.
 
 == Description ==
 
-Disable Random Content turns off WordPress 7.2's built-in random redirects as soon as you activate it. You can keep random links for selected categories, tags, and other archives, including on sites that use **WPML** or **Polylang**. For example, on a WPML site you can allow a random link for your English Blog category while keeping random redirects disabled on its translated archives and at the site-wide `/random/` URL.
+Disable Random Content removes WordPress's built-in random post redirects as soon as you activate it. You can still link to random posts from selected categories, tags, and other archives, including on sites that use **WPML** or **Polylang**. For example, on a WPML site you can allow a random link for your English Blog category while keeping random redirects disabled on its translated archives and at the site-wide `/random/` URL.
 
 **WooCommerce and Multisite.** Keep a random link for a selected WooCommerce product category. On Multisite, each site has its own archive selection.
 
-Choose **Selected archives only** under **Settings > Disable Random Content** and select the archives you want to allow. For example, selecting Blog enables its random URL, such as `/random/category/blog/`. The **Check** tab shows the effective WordPress mode and checks the public site-wide random URLs.
+In [Live Preview](https://wordpress.org/plugins/disable-random-content/?preview=1), click **Open demo homepage** to compare the disabled site-wide `/random/` and `/?random=1` redirects with a working random link for the Blog category. If Playground opens on an older WordPress version, [launch the WordPress 7.2 demo](https://playground.wordpress.net/?wp=7.2&url=%2F&blueprint-url=https%3A%2F%2Fwordpress.org%2Fplugins%2Fwp-json%2Fplugins%2Fv1%2Fplugin%2Fdisable-random-content%2Fblueprint.json).
+
+Choose **Selected archives only** under **Settings > Disable Random Content** and select the archives you want to allow. For example, selecting Blog enables its random URL, such as `/random/category/blog/`. The **Check** tab shows the effective WordPress mode and checks the public site-wide random URLs. With selected archives, it also tests one allowed archive on the same origin when available.
 
 Run `wp random-content status --check-http` to check the public URLs from WP-CLI. You can also use WP-CLI to change the redirect mode and choose allowed post and WooCommerce product categories.
 
-**Page caching.** You can keep page caching enabled with Breeze, WP Super Cache, W3 Total Cache, Jetpack Boost, FlyingPress, and WP Rocket. We also tested LiteSpeed Cache on OpenLiteSpeed. If you allow random links for Blog, visitors can browse the cached archive at `/category/blog/` or open a random post from that category using `/random/category/blog/` or `/category/blog/?random=1`. When the redirect policy changes, the plugin asks LiteSpeed Cache to purge affected URLs and tagged random requests. LiteSpeed also purges the ordinary archive when it clears the `?random=1` variant of that path. We tested immediate purging from WP-CLI with LiteSpeed Cache 7.9.4. This requires a working loopback request to the site's `wp-admin/admin-ajax.php`. If you use custom query string rules, let requests with the `random` parameter bypass the page cache.
+**Page caching.** You can keep page caching enabled with Breeze, WP Super Cache, W3 Total Cache, Jetpack Boost, FlyingPress, WP Rocket, WP Fastest Cache, and WP-Optimize. We tested PHP and static caching with WP Fastest Cache and file-based page caching with WP-Optimize. We also tested LiteSpeed Cache on OpenLiteSpeed. If you allow random links for Blog, visitors can browse the cached archive at `/category/blog/` or open a random post from that category using `/random/category/blog/` or `/category/blog/?random=1`. When the redirect policy changes, the plugin asks LiteSpeed Cache to purge affected URLs and tagged random requests. LiteSpeed also purges the ordinary archive when it clears the `?random=1` variant of that path. We tested immediate purging from WP-CLI with LiteSpeed Cache 7.9.4. This requires a working loopback request to the site's `wp-admin/admin-ajax.php`. If you use custom query string rules, let requests with the `random` parameter bypass the page cache.
 
 You can activate the plugin on WordPress 7.1 ahead of the upgrade, either for one site or across a Multisite network. It starts controlling random redirects when the site runs WordPress 7.2 or later.
-
-Start the [Live Preview](https://wordpress.org/plugins/disable-random-content/?preview=1) and click **Open demo homepage** to try both links. The [setup guide](https://kagg.eu/how-to-disable-random-in-wordpress-7-2/) covers installation and Multisite.
-
-If the demo says random redirects require a newer WordPress version, [open the WordPress 7.2 demo directly](https://playground.wordpress.net/?wp=7.2&url=%2F&blueprint-url=https%3A%2F%2Fwordpress.org%2Fplugins%2Fwp-json%2Fplugins%2Fv1%2Fplugin%2Fdisable-random-content%2Fblueprint.json).
 
 === What it does ===
 
@@ -49,12 +47,17 @@ No settings or manual permalink changes are required.
 
 With WP-CLI, run `wp plugin install disable-random-content --activate` for a single site or `wp plugin install disable-random-content --activate-network` for a Multisite network.
 
+To try the same demo on a local site, [open its Blueprint in WordPress Studio](https://wp.com/open?deep_link=add-site%3Fblueprint_url%3Dhttps%253A%252F%252Fwordpress.org%252Fplugins%252Fwp-json%252Fplugins%252Fv1%252Fplugin%252Fdisable-random-content%252Fblueprint.json).
+
+See the [setup guide](https://kagg.eu/how-to-disable-random-in-wordpress-7-2/) for screenshots and Multisite instructions.
+
 == Screenshots ==
 
 1. Settings > Disable Random Content with random redirects allowed for the Blog category.
-2. The demo homepage shows the three test links and how to switch the allowed category.
+2. The demo homepage lets you try `/random/` and compare the Blog and Updates categories. Use the Settings link to switch the allowed category.
 3. The site-wide /random/ URL returns a 404 on the demo site while the plugin is active.
 4. The allowed Blog category's random link opens one of its published posts.
+5. The Check tab shows both site-wide random redirects disabled and a working redirect for the selected category. The two site-wide URLs return 404 and 200 without redirecting, and the selected category's random link returns 302.
 
 == Frequently Asked Questions ==
 
@@ -62,9 +65,9 @@ With WP-CLI, run `wp plugin install disable-random-content --activate` for a sin
 
 Activate Disable Random Content. It turns off the default `/random/` URL, random redirects on archive URLs, and redirects triggered by the `random` query parameter. It uses the `wp_enable_random_content_redirect` filter and supports a custom Random base set in Settings > Permalinks, such as `/shuffle/`.
 
-= Does it disable random ordering in themes or other plugins? =
+= Can I disable random post redirects and keep my random post lists? =
 
-No. Unrelated queries that explicitly request random ordering are unaffected.
+Yes. Random post lists and widgets that use their own random-order query still work. For example, [Display Posts](https://wordpress.org/plugins/display-posts-shortcode/) can keep showing a random list from a category while the site-wide `/random/` redirect is disabled.
 
 = What happens to `/random/` after activation? =
 
@@ -84,13 +87,21 @@ If a page cache or CDN keeps serving an earlier response after a change, clear t
 
 Yes. Activate the plugin across the network to disable the built-in random redirects on all sites. For a rollout to selected sites, activate it individually on each site. Each site can allow random links for its own archives.
 
-= Can I keep a random link for just one category? =
+If No Random Posts is already network-active, network-activate Disable Random Content in its default **Disabled** mode first. Then network-deactivate No Random Posts and configure any archive exceptions on the individual sites. We verified this order on WordPress 7.2 Multisite, with the site-wide random redirects staying off throughout the switch.
 
-Yes. In Settings > Disable Random Content, choose **Selected archives only** and select the category you want to allow. For example, selecting Blog enables `/random/category/blog/` and `/category/blog/?random`. The site-wide `/random/` stays disabled.
+= Can I disable random redirects except for one category? =
 
-With Polylang, you can add `?random=1` to the archive's normal language-specific URL. For example, `/fr/category/journal/?random=1` redirects to a post in the selected French Journal category.
+Yes. In **Settings > Disable Random Content**, choose **Selected archives only** and select just that category. For example, selecting Blog lets visitors open a random post from that category at `/random/category/blog/` or `/category/blog/?random=1`. The site-wide `/random/` stays disabled.
 
-WordPress can pick posts from subcategories when choosing from a parent category. To enable a subcategory's own random link, select that subcategory separately. You can also allow links for specific tags and other eligible archives.
+With Polylang and languages in directories, add `?random=1` to the archive's normal URL. For example, `/fr/category/journal/?random=1` redirects to a post in the selected French Journal category. With [a different domain for each language](https://polylang.pro/documentation/support/guides/url-modifications/), both `/random/category/journal/` and `/category/journal/?random=1` work on the French domain when Journal is selected.
+
+With TranslatePress and languages in directories, the archive selection applies to every language. For example, allowing Guides lets `/fr/category/guides/?random=1` open a random Guides post under `/fr/`, while the site-wide random redirects stay disabled.
+
+With Bogo, add `?random=1` to the archive's normal language-specific URL. For example, `/ja/category/guides/?random=1` opens a Japanese post from Guides when that category is selected.
+
+WordPress can pick posts from subcategories when choosing from a parent category. To enable a subcategory's own random link, select that subcategory separately.
+
+You can select categories and tags independently, even when they share the same slug. For example, you can allow random posts from the News category while keeping the News tag's random link disabled.
 
 On a WooCommerce site, select only the Blog category to keep its random link and stop `/random/shop/` from choosing a product. Visitors can browse the store at its usual shop and product URLs.
 
@@ -104,9 +115,27 @@ Yes. WordPress can still pick an eligible `noindex` post from an allowed archive
 
 The destination page keeps its existing `noindex` directive.
 
+With Visibility 3.5.0 and Disable Random Content active on WordPress 7.2, we verified that random links for an allowed category skip posts marked `noindex` in Visibility. [Plugin details](https://wordpress.org/plugins/native-aeo-pack/).
+
 = Why isn't a selected archive redirecting? =
 
-If a code snippet or another plugin disables random redirects across the site, turn off that snippet or setting. In Admin Optimizer, turn off **Disable Random Content Redirect** under **Content Controls**. In Admin and Site Enhancements (ASE), clear the random content redirect checkbox under **Disable Components > Disable Smaller Components**.
+Open **Check** and compare **Saved mode** with **Effective WordPress mode**. If the saved mode is **Selected archives only** and WordPress reports **Disabled**, turn off the setting or code snippet that disables random redirects site-wide.
+
+Run the HTTP check to see whether a public request to one allowed archive redirects. Other plugins can change the public response even when the effective WordPress mode matches your saved setting.
+
+In Admin Optimizer, turn off **Disable Random Content Redirect** under **Content Controls**. In Admin and Site Enhancements (ASE), clear the random content redirect checkbox under **Disable Components > Disable Smaller Components**.
+
+In Perfmatters 2.7.3 or later, turn off [**Disable Random Content**](https://perfmatters.io/docs/disable-random-content/) under **General** to keep random links for selected archives.
+
+In VK All in One Expansion Unit (ExUnit), clear **Disable Random Redirect** under **ExUnit > Active Setting** and save. Then save **Settings > Permalinks** once and check the selected archive again.
+
+In The Off Switch, turn off **Random Content Redirects** under **WordPress 7.x**.
+
+In WP Ghost, leave **Disable Random Post URL** off under **Tweaks > Hide Options** to keep random links for selected archives. See [WP Ghost's compatibility test](https://wpghost.com/compatibility/wp-ghost-disable-random-content/).
+
+If the pretty random URL works but Yoast SEO removes `?random=1` from the archive URL, allow the `random` parameter in [Yoast's Advanced URL cleanup settings](https://yoast.com/help/advanced-crawl-settings-permalink-cleanup/) and retest while logged out.
+
+With [Cache Enabler](https://www.keycdn.com/support/wordpress-cache-enabler-plugin#settings), add the configured random base under **Cache Exclusions > Page Paths** and the `random` parameter under **Query Strings**. Keep your existing exclusions. This keeps both random URLs working when they carry tracking parameters or when a previously cached URL starts redirecting.
 
 Try the selected archive's random URL again. If the redirect is still missing, go to Settings > Permalinks and click **Save Changes** to rebuild the rewrite rules.
 

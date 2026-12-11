@@ -37,7 +37,7 @@ final class Settings {
 		add_filter( 'plugin_action_links_' . plugin_basename( DISABLE_RANDOM_CONTENT_FILE ), [ $this, 'add_settings_link' ] );
 		add_action( 'admin_post_' . DiagnosticsAdmin::ACTION, [ DiagnosticsAdmin::class, 'run' ] );
 
-		if ( defined( 'DISABLE_RANDOM_CONTENT_DEMO' ) && true === DISABLE_RANDOM_CONTENT_DEMO ) {
+		if ( self::is_demo() ) {
 			add_action( 'admin_notices', [ $this, 'render_demo_notice' ] );
 		}
 
@@ -65,6 +65,11 @@ final class Settings {
 				}
 			}
 		);
+	}
+
+	/** Whether the plugin is running in its Playground demo. */
+	public static function is_demo(): bool {
+		return defined( 'DISABLE_RANDOM_CONTENT_DEMO' ) && true === DISABLE_RANDOM_CONTENT_DEMO;
 	}
 
 	/**

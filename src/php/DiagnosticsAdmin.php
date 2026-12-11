@@ -32,16 +32,18 @@ final class DiagnosticsAdmin {
 
 		check_admin_referer( self::ACTION );
 
-		$status = Diagnostics::status();
-		set_transient(
-			self::RESULT,
-			[
-				'status' => $status,
-				'checks' => Diagnostics::check( $status ),
-				'time'   => time(),
-			],
-			15 * MINUTE_IN_SECONDS
-		);
+		if ( ! Settings::is_demo() ) {
+			$status = Diagnostics::status();
+			set_transient(
+				self::RESULT,
+				[
+					'status' => $status,
+					'checks' => Diagnostics::check( $status ),
+					'time'   => time(),
+				],
+				15 * MINUTE_IN_SECONDS
+			);
+		}
 
 		wp_safe_redirect( Settings::page_url( true ) );
 		exit;
@@ -51,8 +53,9 @@ final class DiagnosticsAdmin {
 	public static function render(): void {
 		$status    = Diagnostics::status();
 		$supported = 'unsupported' !== $status['effective_mode'];
-		$result    = get_transient( self::RESULT );
-		$current   = $supported && $result && $status === $result['status'];
+		$demo      = Settings::is_demo();
+		$result    = $supported && ! $demo ? get_transient( self::RESULT ) : false;
+		$current   = $result && $status === $result['status'];
 		$labels    = [
 			'unsupported' => __( 'Requires WordPress 7.2', 'disable-random-content' ),
 			'disabled'    => __( 'Disabled', 'disable-random-content' ),
@@ -69,8 +72,10 @@ final class DiagnosticsAdmin {
 			<?php if ( $status['filter_conflict'] ) : ?>
 				<div class="notice notice-warning inline"><p><?php esc_html_e( 'WordPress is using a different mode from the saved setting. A filter from another plugin or custom code may be overriding it.', 'disable-random-content' ); ?></p></div>
 			<?php endif; ?>
-			<?php if ( $supported ) : ?>
-				<p><?php esc_html_e( 'Check how the site-wide random URLs respond to a logged-out visitor.', 'disable-random-content' ); ?></p>
+			<?php if ( $supported && $demo ) : ?>
+				<p><?php esc_html_e( 'Playground cannot run the HTTP check for this demo. Use Open demo homepage above to try the redirect links in your browser.', 'disable-random-content' ); ?></p>
+			<?php elseif ( $supported ) : ?>
+				<p><?php esc_html_e( 'Check the site-wide random URLs and one allowed archive on this domain, when available, as a logged-out visitor.', 'disable-random-content' ); ?></p>
 				<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
 					<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION ); ?>">
 					<?php wp_nonce_field( self::ACTION ); ?>
@@ -109,7 +114,7 @@ final class DiagnosticsAdmin {
 			?>
 		</p>
 		<?php if ( in_array( true, array_column( $checks, 'unexpected' ), true ) ) : ?>
-			<div class="notice notice-warning inline"><p><?php esc_html_e( 'A public response differs from the saved mode. A filter from another plugin or custom code, cached redirects, or the site’s routing can affect the result. An empty site may also have no post to redirect to.', 'disable-random-content' ); ?></p></div>
+			<div class="notice notice-warning inline"><p><?php esc_html_e( 'A public response differs from the saved mode. A filter from another plugin or custom code, cached redirects, or the site’s routing can affect the result. Check that the site or archive has eligible published posts.', 'disable-random-content' ); ?></p></div>
 		<?php endif; ?>
 		<?php if ( in_array( 'certificate', array_column( $checks, 'error_type' ), true ) ) : ?>
 			<div class="notice notice-warning inline"><p><?php esc_html_e( 'WordPress could not verify this site’s HTTPS certificate. If this is a local site, configure WordPress to trust its local certificate, then run the check again.', 'disable-random-content' ); ?></p></div>

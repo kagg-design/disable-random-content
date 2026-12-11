@@ -184,4 +184,91 @@ class RedirectPolicyIntegrationTest extends WP_UnitTestCase {
 			$wp_rewrite->random_base = '';
 		}
 	}
+
+	/** One selected archive is checked even when the global URLs match the saved mode. */
+	public function test_http_check_includes_one_selected_archive(): void {
+		global $wp_rewrite;
+
+		$wp_rewrite->set_permalink_structure( '/%postname%/' );
+		$term_id = self::factory()->category->create();
+		$other   = self::factory()->category->create();
+		$archive = add_query_arg( 'random', '1', get_term_link( $term_id ) );
+		update_option( Settings::OPTION, [ 'terms' => [ $term_id, $other ] ] );
+
+		$redirect = true;
+		$requests = [];
+		$http     = static function ( $preempt, array $args, string $url ) use ( $archive, &$redirect, &$requests ): array {
+			$requests[] = $url;
+			if ( $archive === $url && $redirect ) {
+				return [
+					'response' => [ 'code' => 302 ],
+					'headers'  => [
+						'location'     => home_url( '/a-post/' ),
+						'x-robots-tag' => 'noindex, follow',
+					],
+				];
+			}
+			return [ 'response' => [ 'code' => 404 ] ];
+		};
+		add_filter( 'pre_http_request', $http, 10, 3 );
+		try {
+			$status = Diagnostics::status();
+			self::assertFalse( $status['filter_conflict'] );
+			$checks = Diagnostics::check( $status );
+			self::assertSame( [ home_url( '/random/' ), home_url( '/?random=1' ), $archive ], $requests );
+			self::assertSame( [ '/random/', '/?random=1', wp_make_link_relative( $archive ) ], array_column( $checks, 'path' ) );
+			self::assertSame( [ false, false, false ], array_column( $checks, 'unexpected' ) );
+			self::assertSame( 'random_redirect', $checks[2]['result'] );
+
+			$redirect = false;
+			$checks   = Diagnostics::check( $status );
+			self::assertSame( [ false, false, true ], array_column( $checks, 'unexpected' ) );
+			self::assertSame( 'no_redirect', $checks[2]['result'] );
+		} finally {
+			remove_filter( 'pre_http_request', $http, 10 );
+		}
+	}
+
+	/** A link to another domain is skipped in favor of a same-origin post type archive. */
+	public function test_http_check_uses_a_local_post_type_archive_when_term_is_on_another_domain(): void {
+		global $wp_rewrite;
+
+		$wp_rewrite->set_permalink_structure( '' );
+		$type    = 'drc_books';
+		$term_id = self::factory()->category->create();
+		register_post_type(
+			$type,
+			[
+				'public'      => true,
+				'has_archive' => true,
+			]
+		);
+		update_option(
+			Settings::OPTION,
+			[
+				'terms'      => [ $term_id ],
+				'post_types' => [ $type ],
+			]
+		);
+		$remote   = static fn(): string => 'https://other.example/category/blog/';
+		$requests = [];
+		$http     = static function ( $preempt, array $args, string $url ) use ( &$requests ): array {
+			$requests[] = $url;
+			return [ 'response' => [ 'code' => 200 ] ];
+		};
+		add_filter( 'term_link', $remote );
+		add_filter( 'pre_http_request', $http, 10, 3 );
+		try {
+			$status  = Diagnostics::status();
+			$checks  = Diagnostics::check( $status );
+			$archive = '/?post_type=drc_books&random=1';
+			$paths   = array_unique( [ '/random/', '/?random=1', $status['random_path'], $archive ] );
+			self::assertSame( array_map( 'home_url', $paths ), $requests );
+			self::assertSame( $archive, end( $checks )['path'] );
+		} finally {
+			remove_filter( 'pre_http_request', $http, 10 );
+			remove_filter( 'term_link', $remote );
+			unregister_post_type( $type );
+		}
+	}
 }
