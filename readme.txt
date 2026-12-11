@@ -1,6 +1,6 @@
 === Disable Random Content ===
 Contributors: kaggdesign, ernest35
-Tags: random posts, random redirect, redirects, seo, privacy
+Tags: random content, random posts, random redirect, redirects, seo
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 7.4
