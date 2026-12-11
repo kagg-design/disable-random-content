@@ -1,6 +1,6 @@
 === Disable Random Content ===
 Contributors: kaggdesign, ernest35
-Tags: random content, random posts, redirects, random url, multisite
+Tags: random content, random posts, redirects, random redirect, multisite
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -12,7 +12,7 @@ Disable Random Content turns off /random/ and random post redirects in WordPress
 
 == Description ==
 
-Disable Random Content removes WordPress's built-in random post redirects as soon as you activate it. You can still link to random posts from selected categories, tags, and other archives, including on sites that use **WPML** or **Polylang**. For example, on a WPML site you can allow a random link for your English Blog category while keeping random redirects disabled on its translated archives and at the site-wide `/random/` URL.
+WordPress 7.2 adds built-in random redirects, including `/random/`, which can send visitors to a randomly selected published post. Disable Random Content turns these redirects off as soon as you activate it. You can still link to random posts from selected categories, tags, and other archives, including on sites that use **WPML** or **Polylang**. For example, on a WPML site you can allow a random link for your English Blog category while keeping random redirects disabled on its translated archives and at the site-wide `/random/` URL.
 
 **WooCommerce and Multisite.** Keep a random link for a selected WooCommerce product category or brand. On Multisite, each site has its own archive selection.
 
@@ -72,6 +72,18 @@ Yes. Random post lists and widgets that use their own random-order query still w
 = What happens to `/random/` after activation? =
 
 WordPress serves a published page or post that has `/random/` as its permalink. If no other route handles the address, WordPress usually returns a 404.
+
+= What do search engines see at `/random/`? =
+
+When WordPress finds an eligible post, `/random/` returns a temporary `302` redirect with an `X-Robots-Tag: noindex, follow` header. Crawlers can follow the redirect to the published post.
+
+= Can a random link open private or password-protected content? =
+
+WordPress chooses from eligible published posts without a password. A random link can help visitors discover content that is already public, including entries from eligible custom post types.
+
+= Does disabling random redirects reduce database work? =
+
+Disabling random redirects skips the random post selection for those requests. With redirects enabled, WordPress may query the database for candidates or reuse a pool of candidate IDs from the object cache.
 
 = Does it change my posts, pages, or menus? =
 
