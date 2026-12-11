@@ -1,6 +1,6 @@
 === Disable Random Content ===
 Contributors: kaggdesign, ernest35
-Tags: random content, random posts, redirects, random url, multisite
+Tags: random posts, random redirect, redirects, seo, privacy
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -8,9 +8,13 @@ Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Disable Random Content turns off WordPress 7.2 random redirects. Keep random links for selected archives. Works with WPML and Polylang.
+Turn off the WordPress 7.2 /random/ redirect: no 302 crawl loops, no random posts exposed. Keep random links only for categories you choose.
 
 == Description ==
+
+WordPress 7.2 adds a built-in `/random/` URL. It answers with a 302 redirect to a randomly chosen public post, and the same behaviour is available on archive URLs and through the `random` query parameter. On a live site this can expose content you did not plan to show, such as public custom post types. It also lets search engines and crawlers follow the redirect again and again and land on a different page each time, and every request runs an extra database query.
+
+Disable Random Content turns this off as soon as you activate it, so these URLs stop redirecting and usually return a 404 instead. You can then keep random links only for the categories, tags and archives you choose.
 
 Disable Random Content turns off WordPress 7.2's built-in random redirects as soon as you activate it. You can keep random links for selected categories, tags, and other archives, including on sites that use **WPML** or **Polylang**. For example, on a WPML site you can allow a random link for your English Blog category while keeping random redirects disabled on its translated archives and at the site-wide `/random/` URL.
 
@@ -61,6 +65,18 @@ With WP-CLI, run `wp plugin install disable-random-content --activate` for a sin
 = How do I disable random redirects in WordPress 7.2? =
 
 Activate Disable Random Content. It turns off the default `/random/` URL, random redirects on archive URLs, and redirects triggered by the `random` query parameter. It uses the `wp_enable_random_content_redirect` filter and supports a custom Random base set in Settings > Permalinks, such as `/shuffle/`.
+
+= Is the /random/ redirect bad for SEO? =
+
+It can be. Crawlers that find `/random/` receive a 302 redirect to a different public post each time, so the same address points to changing content. The redirect can also be appended to other URLs, such as a category archive. Disabling the redirect removes this behaviour. Ordinary posts, pages, and archives stay available at their usual URLs.
+
+= Can /random/ expose private or internal content? =
+
+It can reach any public post type that has an archive. Plugins often register types such as invoices, documents or applications, and if these are publicly accessible they may be picked for a random redirect. Disable Random Content stops the site-wide redirect, and in Selected archives only mode you choose exactly which archives may be used.
+
+= Does it reduce database load from random requests? =
+
+A random redirect needs a database query to choose a post. With the redirect disabled, requests to `/random/` and the `random` query parameter no longer run that selection.
 
 = Does it disable random ordering in themes or other plugins? =
 
