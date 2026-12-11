@@ -37,4 +37,4 @@
 <text x="218" y="518" font-size="14" fill="#111" text-anchor="end">random content</text>
 <rect x="230" y="499" width="470" height="12" rx="3" fill="#9ca3af"/><text x="706" y="509" font-size="12" fill="#333">#3</text>
 <rect x="230" y="515" width="470" height="12" rx="3" fill="#16a34a"/><text x="706" y="525" font-size="12" fill="#333">#3 (keep)</text>
-<text x="24" y="576" font-size="12" fill="#555">Searches 1 to 4 are the ones the new intro, tags and FAQ target. The last four are already good and should stay put.</text></svg>
+<text x="24" y="576" font-size="12" fill="#555">The first seven searches are the ones the new intro, tags and FAQ target. The last four are already good and should stay put.</text></svg>
