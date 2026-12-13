@@ -14,6 +14,8 @@ The plugin clears a site's saved rewrite rules after its settings change. On a m
 
 The **Check** tab compares the saved mode with WordPress's effective mode and can inspect the public responses for `/random/`, `/?random=1`, and the configured random base. Other filters can change the effective mode. Refresh rewrite rules after changing such an override. On a local HTTPS site, WordPress must trust the site's certificate to run the HTTP check.
 
+For a walkthrough in Japanese, see [ThinkTrust’s guide to testing and disabling random redirects in WordPress 7.2](https://thinktrust.co.jp/wordpress-7-2-update-check/#toc5).
+
 ## WP-CLI and Abilities API
 
 ```sh
