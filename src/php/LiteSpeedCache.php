@@ -7,6 +7,8 @@
 
 namespace KAGG\DisableRandomContent;
 
+use WP_Post;
+use WP_Query;
 use WP_Term;
 
 /**
@@ -21,6 +23,7 @@ final class LiteSpeedCache {
 		add_action( 'add_option_' . Settings::OPTION, [ self::class, 'added' ], 10, 2 );
 		add_action( 'update_option_' . Settings::OPTION, [ self::class, 'changed' ], 10, 2 );
 		add_action( 'litespeed_tag_finalize', [ self::class, 'tag_random_request' ] );
+		add_filter( 'wp_redirect_status', [ self::class, 'prevent_caching_random_redirect' ], PHP_INT_MAX );
 	}
 
 	/** Detach the cache hooks on plugin deactivation. */
@@ -28,6 +31,26 @@ final class LiteSpeedCache {
 		remove_action( 'add_option_' . Settings::OPTION, [ self::class, 'added' ] );
 		remove_action( 'update_option_' . Settings::OPTION, [ self::class, 'changed' ] );
 		remove_action( 'litespeed_tag_finalize', [ self::class, 'tag_random_request' ] );
+		remove_filter( 'wp_redirect_status', [ self::class, 'prevent_caching_random_redirect' ], PHP_INT_MAX );
+	}
+
+	/**
+	 * Keep eligible random redirects uncached even without LiteSpeed's Drop Query String rules.
+	 *
+	 * @param int $status Redirect status code.
+	 * @return int Redirect status code.
+	 */
+	public static function prevent_caching_random_redirect( int $status ): int {
+		global $wp_the_query;
+
+		if (
+			302 === $status && $wp_the_query instanceof WP_Query && $wp_the_query->post instanceof WP_Post &&
+			wp_is_random_content_query( $wp_the_query )
+		) {
+			do_action( 'litespeed_control_set_nocache', 'random redirect' );
+		}
+
+		return $status;
 	}
 
 	/**

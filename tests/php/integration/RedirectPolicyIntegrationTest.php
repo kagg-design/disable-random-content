@@ -185,6 +185,30 @@ class RedirectPolicyIntegrationTest extends WP_UnitTestCase {
 		}
 	}
 
+	/** Authentication challenges leave the redirect check inconclusive. */
+	public function test_http_check_explains_authentication_required(): void {
+		global $wp_rewrite;
+
+		$wp_rewrite->set_permalink_structure( '/%postname%/' );
+		$http = static function ( $preempt, array $args, string $url ): array {
+			return [ 'response' => [ 'code' => home_url( '/?random=1' ) === $url ? 403 : 401 ] ];
+		};
+		add_filter( 'pre_http_request', $http, 10, 3 );
+
+		try {
+			update_option( Settings::OPTION, [ 'mode' => 'disabled' ] );
+			$checks = Diagnostics::check( Diagnostics::status() );
+			self::assertSame( [ 401, 403 ], array_column( $checks, 'status' ) );
+			self::assertSame( [ 'unverified', 'unverified' ], array_column( $checks, 'result' ) );
+			self::assertSame( [ false, false ], array_column( $checks, 'unexpected' ) );
+			self::assertSame( [ 'authentication', '' ], array_column( $checks, 'error_type' ) );
+			self::assertStringContainsString( 'requires authentication', $checks[0]['error'] );
+			self::assertSame( '', $checks[1]['error'] );
+		} finally {
+			remove_filter( 'pre_http_request', $http, 10 );
+		}
+	}
+
 	/** One selected archive is checked even when the global URLs match the saved mode. */
 	public function test_http_check_includes_one_selected_archive(): void {
 		global $wp_rewrite;

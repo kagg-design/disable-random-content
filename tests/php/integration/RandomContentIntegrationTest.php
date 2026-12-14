@@ -73,10 +73,20 @@ class RandomContentIntegrationTest extends WP_UnitTestCase {
 		global $wp_query;
 
 		self::assertTrue( $wp_query->is_home() );
-		self::assertTrue( $wp_query->is_random() );
+		self::assertFalse( $wp_query->is_random() );
 		self::assertFalse( wp_is_random_content_query( $wp_query ) );
 		self::assertContains( $post_ids[0], wp_list_pluck( $wp_query->posts, 'ID' ) );
 		self::assertContains( $post_ids[1], wp_list_pluck( $wp_query->posts, 'ID' ) );
+	}
+
+	/** Disabling random redirects preserves a static front page. */
+	public function test_random_query_preserves_the_static_front_page(): void {
+		$front_page_id = self::factory()->post->create( [ 'post_type' => 'page' ] );
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', $front_page_id );
+		$this->go_to( '/?random=1' );
+		self::assertTrue( is_front_page() );
+		self::assertSame( $front_page_id, get_queried_object_id() );
 	}
 
 	/**

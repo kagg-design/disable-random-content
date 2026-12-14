@@ -1,6 +1,6 @@
 === Disable Random Content ===
 Contributors: kaggdesign, ernest35
-Tags: random content, random posts, redirects, random redirect, multisite
+Tags: random content, random posts, redirects, random url, multisite
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -12,7 +12,7 @@ Disable Random Content turns off /random/ and random post redirects in WordPress
 
 == Description ==
 
-WordPress 7.2 adds built-in random redirects, including `/random/`, which can send visitors to a randomly selected published post. Disable Random Content turns these redirects off as soon as you activate it. You can still link to random posts from selected categories, tags, and other archives, including on sites that use **WPML** or **Polylang**. For example, on a WPML site you can allow a random link for your English Blog category while keeping random redirects disabled on its translated archives and at the site-wide `/random/` URL.
+Activate Disable Random Content to remove random post redirects in WordPress 7.2, including those from the built-in `/random/` URL. You can still link to random posts from selected categories, tags, and other archives, including on sites that use **WPML** or **Polylang**. For example, on a WPML site you can allow a random link for your English Blog category while keeping random redirects disabled on its translated archives and at the site-wide `/random/` URL.
 
 **WooCommerce and Multisite.** Keep a random link for a selected WooCommerce product category or brand. On Multisite, each site has its own archive selection.
 
@@ -22,13 +22,13 @@ Choose **Selected archives only** under **Settings > Disable Random Content** an
 
 Run `wp random-content status --check-http` to check the public URLs from WP-CLI. You can also use WP-CLI to change the redirect mode and choose allowed post and WooCommerce product categories.
 
-**Page caching.** You can keep page caching enabled with Breeze, WP Super Cache, W3 Total Cache, Jetpack Boost, FlyingPress, WP Rocket, WP Fastest Cache, and WP-Optimize. We tested PHP and static caching with WP Fastest Cache and file-based page caching with WP-Optimize. We also tested LiteSpeed Cache on OpenLiteSpeed. If you allow random links for Blog, visitors can browse the cached archive at `/category/blog/` or open a random post from that category using `/random/category/blog/` or `/category/blog/?random=1`. When the redirect policy changes, the plugin asks LiteSpeed Cache to purge affected URLs and tagged random requests. LiteSpeed also purges the ordinary archive when it clears the `?random=1` variant of that path. We tested immediate purging from WP-CLI with LiteSpeed Cache 7.9.4. This requires a working loopback request to the site's `wp-admin/admin-ajax.php`. If you use custom query string rules, let requests with the `random` parameter bypass the page cache.
+**Page caching.** Tested with Breeze, WP Super Cache, W3 Total Cache, Jetpack Boost, FlyingPress, WP Rocket, WP Fastest Cache, WP-Optimize, and LiteSpeed Cache. See the FAQ for LiteSpeed Cache behavior and setup.
 
 You can activate the plugin on WordPress 7.1 ahead of the upgrade, either for one site or across a Multisite network. It starts controlling random redirects when the site runs WordPress 7.2 or later.
 
 === What it does ===
 
-* Stops redirects from WordPress's random URLs, such as `/random/` and random archive routes.
+* Removes rewrite rules for disabled random URLs, including `/random/` and random archive routes.
 * Prevents requests using the `random` query parameter from selecting and redirecting to a random post. The underlying archive or search request continues normally.
 * Lets you allow random redirects for individual category, tag, public taxonomy, or eligible post type archives.
 * Leaves your published content available at its usual URLs.
@@ -41,7 +41,7 @@ It does not affect unrelated random-order queries in themes or other plugins.
 1. On a self-hosted WordPress site, go to Plugins > Add New Plugin and enter `slug:disable-random-content` in the keyword search field.
 2. Install and activate the plugin. On Multisite, activate it for one site or across the network.
 
-On WordPress.com, open the [Disable Random Content listing](https://wordpress.com/plugins/disable-random-content) or search for **Disable Random Content** in your site's Plugins screen. Plugin installation is available on WordPress.com paid plans.
+On a WordPress.com site with a paid plan, open the [Disable Random Content listing](https://wordpress.com/plugins/disable-random-content) or search for **Disable Random Content** in your site's Plugins screen. To try it on WordPress.com before choosing a plan, [create a WordPress.com preview site](https://wordpress.com/support/preview-sites/) and install the plugin there.
 
 No settings or manual permalink changes are required.
 
@@ -69,9 +69,9 @@ Activate Disable Random Content. It turns off the default `/random/` URL, random
 
 Yes. Random post lists and widgets that use their own random-order query still work. For example, [Display Posts](https://wordpress.org/plugins/display-posts-shortcode/) can keep showing a random list from a category while the site-wide `/random/` redirect is disabled.
 
-= What happens to `/random/` after activation? =
+= How do I remove the `/random/` URL in WordPress 7.2? =
 
-WordPress serves a published page or post that has `/random/` as its permalink. If no other route handles the address, WordPress usually returns a 404.
+Activate Disable Random Content and use the default **Disabled** mode to remove random redirects. WordPress usually returns a 404 for `/random/` once its built-in route is removed. If a published page or post already uses that permalink, visitors can still open it there. WordPress handles `/?random=1` as a regular homepage request.
 
 = What do search engines see at `/random/`? =
 
@@ -131,6 +131,22 @@ The destination page keeps its existing `noindex` directive.
 
 With Visibility 3.5.0 and Disable Random Content active on WordPress 7.2, we verified that random links for an allowed category skip posts marked `noindex` in Visibility. [Plugin details](https://wordpress.org/plugins/native-aeo-pack/).
 
+= Can I keep page caching enabled with random links for selected archives? =
+
+Yes. For example, when you allow random links for Blog, visitors can browse the cached archive at `/category/blog/` or open a random post from that category using `/random/category/blog/` or `/category/blog/?random=1`. We tested PHP and static caching with WP Fastest Cache, file-based page caching with WP-Optimize, and LiteSpeed Cache on OpenLiteSpeed.
+
+With WP Fastest Cache 1.5.7 on Apache, use the pretty random URL for links with UTM parameters, such as `/random/category/blog/?utm_source=newsletter`. The cached archive can take precedence when a URL contains both `random` and a UTM parameter. Keep `random` out of the [query-string cache allowlist](https://www.wpfastestcache.com/tutorial/cache-url-with-querystring/).
+
+When redirect settings change, the plugin calls `litespeed_purge_url` for affected URLs and `litespeed_purge` for its random-request tag. LiteSpeed also purges the ordinary archive when it clears the `?random=1` variant of that path.
+
+The plugin marks WordPress random redirects as non-cacheable through `litespeed_control_set_nocache`. On OpenLiteSpeed with LiteSpeed Cache 7.9.5, both random URL formats returned uncached redirects with the default **Drop Query String** list and with an empty list. A separate control page continued to be served from cache.
+
+We tested immediate purging from WP-CLI with LiteSpeed Cache 7.9.4. This requires a working loopback request to the site's `wp-admin/admin-ajax.php`. Keep `random` out of **Drop Query String** so WordPress receives the parameter. If an earlier response is still served from cache, add `random` to **Do Not Cache Query Strings** and exclude the site's random URL prefix under **Do Not Cache URIs**.
+
+Both random URL formats work with default local page caching in Hummingbird 4.1.0. If you also cache query strings or 404 pages, use [**Exclude URL strings**](https://wpmudev.com/docs/wpmu-dev-plugins/hummingbird/#exclude-url-strings) under **Hummingbird > Cache > Page Caching > Exclusions** so a cached response cannot hide a newly allowed redirect.
+
+For a site at the domain root with the default `/random/` base, add `^/random(?:/|[?]|$)` and `[?&]random(?:[=&]|$)` on separate lines. Adjust the first entry if your site's path or random base differs. Keep your existing exclusions. Ordinary archive and post URLs can still be cached.
+
 = Why isn't a selected archive redirecting? =
 
 Open **Check** and compare **Saved mode** with **Effective WordPress mode**. If the saved mode is **Selected archives only** and WordPress reports **Disabled**, turn off the setting or code snippet that disables random redirects site-wide.
@@ -140,6 +156,8 @@ Run the HTTP check to see whether a public request to one allowed archive redire
 In Admin Optimizer, turn off **Disable Random Content Redirect** under **Content Controls**. In Admin and Site Enhancements (ASE), clear the random content redirect checkbox under **Disable Components > Disable Smaller Components**.
 
 In Perfmatters 2.7.3 or later, turn off [**Disable Random Content**](https://perfmatters.io/docs/disable-random-content/) under **General** to keep random links for selected archives.
+
+In Cocoon 2.9.7 or later, clear [**Disable WordPress random post redirects**](https://wp-cocoon.com/2-9-7/) under **Cocoon Settings > Other** and save.
 
 In VK All in One Expansion Unit (ExUnit), clear **Disable Random Redirect** under **ExUnit > Active Setting** and save. Then save **Settings > Permalinks** once and check the selected archive again.
 
@@ -174,11 +192,15 @@ Running a check in the admin requests the site's public random URLs. The plugin 
 == Changelog ==
 
 = 1.5.0 =
+* Fixed a WordPress 7.2 issue where `?random=1` could show the posts index instead of a static homepage even when random redirects were disabled.
 * The Check tab and `wp random-content status --check-http` now test one allowed archive on the current site alongside the site-wide random URLs. They flag unexpected responses even when the saved and effective modes match.
+* The Check tab and WP-CLI explain when a URL requires authentication (HTTP 401).
 * Fixed selected archive redirects when Yoast SEO's Advanced URL cleanup strips `?random=1`.
 * Added Bogo compatibility for random links on language-specific archives that use `?random=1`.
 * Updated Live Preview to demonstrate both site-wide random URL formats and keep the demo links working across site languages. The Check tab directs Playground visitors to the demo links. Added a link to import the demo into WordPress Studio.
 * Verified compatibility with WP Fastest Cache and WP-Optimize and documented the cache exclusions for Cache Enabler.
+* Verified Hummingbird local page caching and documented exclusions for sites that cache query strings or 404 responses.
+* Marked WordPress random redirects as non-cacheable for LiteSpeed Cache, including when its Drop Query String list is empty.
 * Documented WooCommerce brand archives, TranslatePress behavior, and how to switch from No Random Posts on Multisite.
 * Documented Composer installation and opt-in access to the existing status ability through the WordPress MCP Adapter.
 

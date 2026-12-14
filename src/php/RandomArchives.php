@@ -68,7 +68,7 @@ final class RandomArchives {
 	}
 
 	/**
-	 * Drop the random flag from unapproved requests, preserving the underlying archive.
+	 * Drop the random flag from disabled or unapproved requests, preserving the underlying page.
 	 *
 	 * @param array $query_vars Parsed WordPress request variables.
 	 * @return array Request variables.
@@ -79,7 +79,10 @@ final class RandomArchives {
 		}
 
 		$settings = Settings::get();
-		if ( 'selected' === Settings::mode( $settings ) && ! $this->allows( $query_vars, $settings ) ) {
+		if (
+			! wp_is_random_content_redirect_enabled() ||
+			( 'selected' === Settings::mode( $settings ) && ! $this->allows( $query_vars, $settings ) )
+		) {
 			unset( $query_vars['random'] );
 		}
 

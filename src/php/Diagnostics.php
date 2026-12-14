@@ -222,7 +222,13 @@ final class Diagnostics {
 			return $result;
 		}
 
-		$result['status']   = (int) wp_remote_retrieve_response_code( $response );
+		$result['status'] = (int) wp_remote_retrieve_response_code( $response );
+		if ( 401 === $result['status'] ) {
+			$result['error_type'] = 'authentication';
+			$result['error']      = __( 'This URL requires authentication. On a protected staging site, use its credentials in a private window without signing in to WordPress.', 'disable-random-content' );
+			return $result;
+		}
+
 		$location           = wp_remote_retrieve_header( $response, 'location' );
 		$result['location'] = is_string( $location ) ? wp_sanitize_redirect( $location ) : '';
 		$robots             = implode( ',', (array) wp_remote_retrieve_header( $response, 'x-robots-tag' ) );
