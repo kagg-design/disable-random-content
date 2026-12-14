@@ -192,17 +192,15 @@ Running a check in the admin requests the site's public random URLs. The plugin 
 == Changelog ==
 
 = 1.5.0 =
-* Fixed a WordPress 7.2 issue where `?random=1` could show the posts index instead of a static homepage even when random redirects were disabled.
-* The Check tab and `wp random-content status --check-http` now test one allowed archive on the current site alongside the site-wide random URLs. They flag unexpected responses even when the saved and effective modes match.
-* The Check tab and WP-CLI explain when a URL requires authentication (HTTP 401).
-* Fixed selected archive redirects when Yoast SEO's Advanced URL cleanup strips `?random=1`.
 * Added Bogo compatibility for random links on language-specific archives that use `?random=1`.
+* Added explanation to the Check tab and WP-CLI when a URL requires authentication (HTTP 401).
 * Updated Live Preview to demonstrate both site-wide random URL formats and keep the demo links working across site languages. The Check tab directs Playground visitors to the demo links. Added a link to import the demo into WordPress Studio.
+* The Check tab and `wp random-content status --check-http` now test one allowed archive on the current site alongside the site-wide random URLs. They flag unexpected responses even when the saved and effective modes match.
+* Marked WordPress random redirects as non-cacheable for LiteSpeed Cache, including when its Drop Query String list is empty.
+* Fixed a WordPress 7.2 issue where `?random=1` could show the posts index instead of a static homepage even when random redirects were disabled.
+* Fixed selected archive redirects when Yoast SEO's Advanced URL cleanup strips `?random=1`.
 * Verified compatibility with WP Fastest Cache and WP-Optimize and documented the cache exclusions for Cache Enabler.
 * Verified Hummingbird local page caching and documented exclusions for sites that cache query strings or 404 responses.
-* Marked WordPress random redirects as non-cacheable for LiteSpeed Cache, including when its Drop Query String list is empty.
-* Documented WooCommerce brand archives, TranslatePress behavior, and how to switch from No Random Posts on Multisite.
-* Documented Composer installation and opt-in access to the existing status ability through the WordPress MCP Adapter.
 
 = 1.4.1 =
 * Added targeted LiteSpeed Cache purging for both pretty and query-string random URLs when redirect settings change in the admin or via WP-CLI.
