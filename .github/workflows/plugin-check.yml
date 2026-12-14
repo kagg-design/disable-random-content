@@ -38,9 +38,8 @@ jobs:
           mkdir -p build/release/disable-random-content
           rsync -a --exclude-from=.distignore --exclude=/build ./ build/release/disable-random-content/
 
-      # The plugin requires WordPress 7.2, which is not yet in the latest stable release.
       - name: Run WP.org Plugin Check (PCP)
         uses: wordpress/plugin-check-action@v1
         with:
           build-dir: ${{ github.workspace }}/build/release/disable-random-content
-          wp-version: trunk
+          wp-version: latest

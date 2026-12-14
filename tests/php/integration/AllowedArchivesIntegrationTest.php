@@ -91,6 +91,34 @@ class AllowedArchivesIntegrationTest extends WP_UnitTestCase {
 		self::assertSame( [ get_permalink( $post ), 302 ], $this->random_redirect( $url ) );
 	}
 
+	/** Yoast cleanup preserves the random parameter only for a redirecting selected archive. */
+	public function test_yoast_cleanup_keeps_random_for_selected_archive(): void {
+		$blog  = self::factory()->category->create( [ 'slug' => 'blog' ] );
+		$empty = self::factory()->category->create( [ 'slug' => 'empty' ] );
+		self::factory()->post->create( [ 'post_category' => [ $blog ] ] );
+		update_option( Settings::OPTION, [ 'terms' => [ $blog, $empty ] ] );
+
+		$filter = 'Yoast\WP\SEO\allowlist_permalink_vars';
+		$this->go_to( home_url( '/category/blog/?random=1' ) );
+		self::assertSame( [ 'gclid', 'random' ], apply_filters( $filter, [ 'gclid' ] ) );
+		self::assertSame( [ 'random' ], apply_filters( $filter, [ 'random' ] ) );
+
+		foreach ( [ '/category/blog/', '/category/empty/?random=1', '/?random=1' ] as $url ) {
+			$this->go_to( home_url( $url ) );
+			self::assertSame( [ 'gclid' ], apply_filters( $filter, [ 'gclid' ] ), $url );
+		}
+
+		update_option(
+			Settings::OPTION,
+			[
+				'mode'  => 'enabled',
+				'terms' => [ $blog ],
+			]
+		);
+		$this->go_to( home_url( '/category/blog/?random=1' ) );
+		self::assertSame( [ 'gclid' ], apply_filters( $filter, [ 'gclid' ] ) );
+	}
+
 	/** Both URL forms select from the chosen category only. */
 	public function test_only_selected_category_can_redirect(): void {
 		global $wp_rewrite;

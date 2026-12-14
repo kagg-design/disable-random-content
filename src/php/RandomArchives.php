@@ -8,6 +8,8 @@
 namespace KAGG\DisableRandomContent;
 
 use WP_MatchesMapRegex;
+use WP_Post;
+use WP_Query;
 use WP_Rewrite;
 use WP_Term;
 
@@ -26,6 +28,9 @@ final class RandomArchives {
 		add_filter( 'random_rewrite_rules', [ $this, 'filter_rewrite_rules' ] );
 		add_filter( 'request', [ $this, 'filter_request' ], PHP_INT_MAX );
 
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Public Yoast SEO filter.
+		add_filter( 'Yoast\WP\SEO\allowlist_permalink_vars', [ $this, 'allow_yoast_random_parameter' ] );
+
 		LiteSpeedCache::add_hooks();
 
 		foreach ( [ 'add', 'update', 'delete' ] as $change ) {
@@ -40,6 +45,8 @@ final class RandomArchives {
 		remove_filter( 'wp_enable_random_content_redirect', [ $this, 'filter_enabled' ], 0 );
 		remove_filter( 'random_rewrite_rules', [ $this, 'filter_rewrite_rules' ] );
 		remove_filter( 'request', [ $this, 'filter_request' ], PHP_INT_MAX );
+
+		remove_filter( 'Yoast\WP\SEO\allowlist_permalink_vars', [ $this, 'allow_yoast_random_parameter' ] );
 
 		LiteSpeedCache::remove_hooks();
 
@@ -61,7 +68,7 @@ final class RandomArchives {
 	}
 
 	/**
-	 * Drop the random flag from unapproved requests, preserving the underlying archive.
+	 * Drop the random flag from disabled or unapproved requests, preserving the underlying page.
 	 *
 	 * @param array $query_vars Parsed WordPress request variables.
 	 * @return array Request variables.
@@ -72,11 +79,36 @@ final class RandomArchives {
 		}
 
 		$settings = Settings::get();
-		if ( 'selected' === Settings::mode( $settings ) && ! $this->allows( $query_vars, $settings ) ) {
+		if (
+			! wp_is_random_content_redirect_enabled() ||
+			( 'selected' === Settings::mode( $settings ) && ! $this->allows( $query_vars, $settings ) )
+		) {
 			unset( $query_vars['random'] );
 		}
 
 		return $query_vars;
+	}
+
+	/**
+	 * Keep the random parameter when a selected archive can redirect.
+	 *
+	 * @param string[] $variables Parameters Yoast SEO preserves during URL cleanup.
+	 * @return string[] Parameters to preserve.
+	 */
+	public function allow_yoast_random_parameter( array $variables ): array {
+		global $wp_the_query;
+
+		if (
+			$wp_the_query instanceof WP_Query &&
+			$wp_the_query->post instanceof WP_Post &&
+			! in_array( 'random', $variables, true ) &&
+			wp_is_random_content_query( $wp_the_query ) &&
+			'selected' === Settings::mode( Settings::get() )
+		) {
+			$variables[] = 'random';
+		}
+
+		return $variables;
 	}
 
 	/**
@@ -223,7 +255,9 @@ final class RandomArchives {
 	 *
 	 * @param array $query_vars Parsed request or rewrite variables.
 	 * @param array $settings   Site settings.
+	 *
 	 * @return bool Whether random selection may run.
+	 * @noinspection PhpUndefinedFunctionInspection
 	 */
 	private function allows( array $query_vars, array $settings ): bool {
 		unset( $query_vars['random'], $query_vars['paged'] );
@@ -238,6 +272,7 @@ final class RandomArchives {
 					function_exists( 'pll_languages_list' ) &&
 					in_array( $language, pll_languages_list( [ 'fields' => 'slug' ] ), true )
 				) ||
+				( function_exists( 'bogo_get_closest_locale' ) && false !== bogo_get_closest_locale( $language ) ) ||
 				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Public WPML filter.
 				true === apply_filters( 'wpml_language_is_active', null, $language )
 			)
