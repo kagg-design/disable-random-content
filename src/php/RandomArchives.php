@@ -31,6 +31,8 @@ final class RandomArchives {
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Public Yoast SEO filter.
 		add_filter( 'Yoast\WP\SEO\allowlist_permalink_vars', [ $this, 'allow_yoast_random_parameter' ] );
 
+		add_filter( 'do_rocket_generate_caching_files', [ $this, 'filter_rocket_cache' ], PHP_INT_MAX );
+
 		LiteSpeedCache::add_hooks();
 
 		foreach ( [ 'add', 'update', 'delete' ] as $change ) {
@@ -47,6 +49,8 @@ final class RandomArchives {
 		remove_filter( 'request', [ $this, 'filter_request' ], PHP_INT_MAX );
 
 		remove_filter( 'Yoast\WP\SEO\allowlist_permalink_vars', [ $this, 'allow_yoast_random_parameter' ] );
+
+		remove_filter( 'do_rocket_generate_caching_files', [ $this, 'filter_rocket_cache' ], PHP_INT_MAX );
 
 		LiteSpeedCache::remove_hooks();
 
@@ -87,6 +91,20 @@ final class RandomArchives {
 		}
 
 		return $query_vars;
+	}
+
+	/**
+	 * Prevent WP Rocket from saving a fallback page for a future random redirect.
+	 *
+	 * A dedicated cache parameter such as lang makes the whole query cacheable.
+	 *
+	 * @param bool $cache Whether WP Rocket may write a cache file.
+	 *
+	 * @return bool Whether to allow the cache write.
+	 */
+	public function filter_rocket_cache( bool $cache ): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Check the presence of a public query parameter.
+		return $cache && ! isset( $_GET['random'] );
 	}
 
 	/**

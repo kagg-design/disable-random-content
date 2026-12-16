@@ -10,7 +10,7 @@
  * Plugin Name:       Disable Random Content
  * Plugin URI:        https://github.com/kagg-design/disable-random-content
  * Description:       Disable Random Content stops /random/ and random post redirects in WordPress 7.2. Allow them per archive. Supports WPML and Polylang.
- * Version:           1.5.0
+ * Version:           1.5.1
  * Requires at least: 7.1
  * Requires PHP:      7.4
  * Author:            KAGG Design, Ernest Behinov
@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Plugin version.
  */
-const DISABLE_RANDOM_CONTENT_VERSION = '1.5.0';
+const DISABLE_RANDOM_CONTENT_VERSION = '1.5.1';
 
 /**
  * Main plugin file.

@@ -20,6 +20,25 @@ use WP_UnitTestCase;
  * @group integration
  */
 class RedirectPolicyIntegrationTest extends WP_UnitTestCase {
+	/** Preserve WP Rocket's language cache without storing a blocked random response. */
+	public function test_rocket_skips_random_query_variants(): void {
+		$filter = 'do_rocket_generate_caching_files';
+		$saved  = $_GET; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Preserve the test request.
+		try {
+			$_GET = [ 'lang' => 'fr' ];
+			self::assertTrue( apply_filters( $filter, true ) );
+			self::assertFalse( apply_filters( $filter, false ) );
+
+			$_GET['random'] = '1';
+			self::assertFalse( apply_filters( $filter, true ) );
+
+			$_GET = [ 'random' => '' ];
+			self::assertFalse( apply_filters( $filter, true ) );
+		} finally {
+			$_GET = $saved;
+		}
+	}
+
 	/** Each admin tab has its own URL and renders only its own form. */
 	public function test_admin_tabs_render_separate_pages(): void {
 		require_once ABSPATH . 'wp-admin/includes/admin.php';
