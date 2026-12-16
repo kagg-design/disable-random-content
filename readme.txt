@@ -4,7 +4,7 @@ Tags: random content, random posts, redirects, random url, multisite
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ Choose **Selected archives only** under **Settings > Disable Random Content** an
 
 Run `wp random-content status --check-http` to check the public URLs from WP-CLI. You can also use WP-CLI to change the redirect mode and choose allowed post and WooCommerce product categories.
 
-**Page caching.** Tested with Breeze, WP Super Cache, W3 Total Cache, Jetpack Boost, FlyingPress, WP Rocket, WP Fastest Cache, WP-Optimize, and LiteSpeed Cache. See the FAQ for LiteSpeed Cache behavior and setup.
+**Page caching.** Tested with Breeze, WP Super Cache, W3 Total Cache, Jetpack Boost, FlyingPress, WP Rocket, WP Fastest Cache, WP-Optimize, and LiteSpeed Cache. See the FAQ for WP Rocket and LiteSpeed Cache setup.
 
 You can activate the plugin on WordPress 7.1 ahead of the upgrade, either for one site or across a Multisite network. It starts controlling random redirects when the site runs WordPress 7.2 or later.
 
@@ -135,6 +135,8 @@ With Visibility 3.5.0 and Disable Random Content active on WordPress 7.2, we ver
 
 Yes. For example, when you allow random links for Blog, visitors can browse the cached archive at `/category/blog/` or open a random post from that category using `/random/category/blog/` or `/category/blog/?random=1`. We tested PHP and static caching with WP Fastest Cache, file-based page caching with WP-Optimize, and LiteSpeed Cache on OpenLiteSpeed.
 
+With WP Rocket, you can keep [dedicated query string caching](https://wp-rocket.me/docs/caching-query-strings/) for URLs such as `/category/blog/?lang=fr`. Disable Random Content uses `do_rocket_generate_caching_files` to prevent WP Rocket from saving pages when the query includes `random`. If an older cached copy of `/category/blog/?lang=fr&random=1` still shows the archive after you enable random links for Blog, clear that specific URL once.
+
 With WP Fastest Cache 1.5.7 on Apache, use the pretty random URL for links with UTM parameters, such as `/random/category/blog/?utm_source=newsletter`. The cached archive can take precedence when a URL contains both `random` and a UTM parameter. Keep `random` out of the [query-string cache allowlist](https://www.wpfastestcache.com/tutorial/cache-url-with-querystring/).
 
 When redirect settings change, the plugin calls `litespeed_purge_url` for affected URLs and `litespeed_purge` for its random-request tag. LiteSpeed also purges the ordinary archive when it clears the `?random=1` variant of that path.
@@ -190,6 +192,9 @@ The plugin makes no requests to third-party services and adds no tracking. The r
 Running a check in the admin requests the site's public random URLs. The plugin caches the check time, HTTP statuses, redirect destinations, and error messages for up to 15 minutes in a WordPress transient. Users with permission to manage the site's options can see the results.
 
 == Changelog ==
+
+= 1.5.1 =
+* Prevented WP Rocket from caching requests such as `?lang=fr&random=1` while keeping the regular `?lang=fr` archive cache intact.
 
 = 1.5.0 =
 * Added Bogo compatibility for random links on language-specific archives that use `?random=1`.
