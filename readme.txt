@@ -71,7 +71,7 @@ Yes. Random post lists and widgets that use their own random-order query still w
 
 = How do I remove the `/random/` URL in WordPress 7.2? =
 
-Activate Disable Random Content and use the default **Disabled** mode to remove random redirects. WordPress usually returns a 404 for `/random/` once its built-in route is removed. If a published page or post already uses that permalink, visitors can still open it there. WordPress handles `/?random=1` as a regular homepage request.
+Activate Disable Random Content and use the default **Disabled** mode to remove random redirects. If the site-wide random permalink is unused, the plugin returns a short 404 response before WordPress runs the main query or loads the theme template. If a published page or post already uses that permalink, visitors can still open it there. WordPress handles `/?random=1` as a regular homepage request.
 
 = What do search engines see at `/random/`? =
 
@@ -194,6 +194,7 @@ Running a check in the admin requests the site's public random URLs. The plugin 
 == Changelog ==
 
 = 1.5.1 =
+* Added an early 404 response for the unused site-wide random permalink in Disabled mode. Existing pages, posts and archive links keep their normal behavior.
 * Prevented WP Rocket from caching requests such as `?lang=fr&random=1` while keeping the regular `?lang=fr` archive cache intact.
 
 = 1.5.0 =

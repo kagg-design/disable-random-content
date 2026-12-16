@@ -7,6 +7,7 @@
 
 namespace KAGG\DisableRandomContent\Tests\Integration;
 
+use KAGG\DisableRandomContent\Early404;
 use WP_UnitTestCase;
 
 /**
@@ -27,10 +28,12 @@ class PluginLifecycleIntegrationTest extends WP_UnitTestCase {
 
 		for ( $cycle = 0; $cycle < 2; ++$cycle ) {
 			do_action( 'deactivate_' . $plugin, false );
+			self::assertFalse( has_action( 'parse_request', [ Early404::class, 'maybe_send' ] ) );
 			self::assertTrue( wp_is_random_content_redirect_enabled() );
 			self::assertNotEmpty( $wp_rewrite->random_rewrite_rules() );
 
 			do_action( 'activate_' . $plugin, false );
+			self::assertSame( PHP_INT_MAX, has_action( 'parse_request', [ Early404::class, 'maybe_send' ] ) );
 			self::assertFalse( wp_is_random_content_redirect_enabled() );
 
 			$rules = get_option( 'rewrite_rules' );
@@ -41,7 +44,8 @@ class PluginLifecycleIntegrationTest extends WP_UnitTestCase {
 				self::assertStringNotContainsString( 'random=1', $destination );
 			}
 
-			$this->go_to( '/' . $wp_rewrite->get_random_base() . '/' );
+			// A query string exercises WordPress's normal 404 even with the early handler attached.
+			$this->go_to( home_url( '/' . $wp_rewrite->get_random_base() . '/?random=1' ) );
 			self::assertTrue( is_404() );
 		}
 	}

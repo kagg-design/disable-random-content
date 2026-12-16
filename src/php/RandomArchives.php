@@ -27,6 +27,7 @@ final class RandomArchives {
 		add_filter( 'wp_enable_random_content_redirect', [ $this, 'filter_enabled' ], 0 );
 		add_filter( 'random_rewrite_rules', [ $this, 'filter_rewrite_rules' ] );
 		add_filter( 'request', [ $this, 'filter_request' ], PHP_INT_MAX );
+		add_action( 'parse_request', [ Early404::class, 'maybe_send' ], PHP_INT_MAX );
 
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Public Yoast SEO filter.
 		add_filter( 'Yoast\WP\SEO\allowlist_permalink_vars', [ $this, 'allow_yoast_random_parameter' ] );
@@ -47,6 +48,7 @@ final class RandomArchives {
 		remove_filter( 'wp_enable_random_content_redirect', [ $this, 'filter_enabled' ], 0 );
 		remove_filter( 'random_rewrite_rules', [ $this, 'filter_rewrite_rules' ] );
 		remove_filter( 'request', [ $this, 'filter_request' ], PHP_INT_MAX );
+		remove_action( 'parse_request', [ Early404::class, 'maybe_send' ], PHP_INT_MAX );
 
 		remove_filter( 'Yoast\WP\SEO\allowlist_permalink_vars', [ $this, 'allow_yoast_random_parameter' ] );
 
